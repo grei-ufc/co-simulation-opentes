@@ -1,4 +1,4 @@
-# Agentes (`pade-opentes`)
+# Agentes (`tteso-agents-opentes`)
 
 Os agentes do mercado e a camada de rede, do submódulo `teams/tteso-agents-opentes/agentes/`.
 A sequência da negociação está em

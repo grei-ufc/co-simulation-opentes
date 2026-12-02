@@ -1,9 +1,9 @@
 # Comparando formulações
 
-Este tutorial reproduz a comparação central do projeto: o mesmo mercado
+Este tutorial reproduz a comparação central do projeto, com o mesmo mercado
 analisado por barra, como na tese de referência, e por fase, com dois modelos de
-inversor. Cada formulação grava numa pasta própria, então as três ficam lado a
-lado em `output/`.
+inversor. Cada formulação grava numa pasta própria, e por isso as três ficam lado
+a lado em `output/`.
 
 ## As três formulações
 
@@ -40,12 +40,13 @@ export MARKET_DISPOSITIVO=equilibrado OPENTES_SAIDA=market_equilibrado
 unset MARKET_DISPOSITIVO OPENTES_SAIDA
 ```
 
-`OPENTES_SAIDA` mantém esta execução fora de `output/market/`. Pelo console, a
-pasta é escolhida sozinha.
+`OPENTES_SAIDA` mantém esta execução fora de `output/market/`. Pelo console, o
+nome da pasta é montado a partir da configuração.
 
 ## O que comparar
 
-Na co-simulação (passada negociada), contando leituras barra-fase-intervalo:
+A primeira tabela conta as leituras barra-fase-intervalo da passada negociada
+na co-simulação.
 
 | Formulação | > 1,03 pu | < 0,97 pu | fora da ANSI A | rodadas |
 |---|---:|---:|---:|---:|
@@ -53,7 +54,8 @@ Na co-simulação (passada negociada), contando leituras barra-fase-intervalo:
 | por fase, quatro fios | 9 | 28 | 0 | 42 |
 | por fase, três fios | 11 | 26 | 0 | 63 |
 
-Na negociação centralizada, a energia deslocada pelo armazenamento:
+A segunda traz a energia deslocada pelo armazenamento na negociação
+centralizada.
 
 | Formulação | Energia deslocada |
 |---|---:|
@@ -61,7 +63,7 @@ Na negociação centralizada, a energia deslocada pelo armazenamento:
 | por fase, quatro fios | 7.527 kWh |
 | por fase, três fios | 8.987 kWh |
 
-A figura que mostra a diferença é `tensao_operacao.png` em cada pasta: por barra
-ela traz a média das fases, que não passa de 1,03 pu, enquanto as fases
-individuais passam. A leitura completa dos números está em
+A figura que mostra a diferença é a `tensao_operacao.png` de cada pasta. Na
+formulação por barra ela traz a média das fases, que não passa de 1,03 pu,
+embora as fases individuais passem. A leitura completa dos números está em
 [Resultados](../results.md).

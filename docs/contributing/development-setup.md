@@ -3,7 +3,7 @@
 ## Fork e branches
 
 As mudanças entram no repositório do grupo por pull request, a partir de um
-fork:
+fork.
 
 ```bash
 git clone https://github.com/<seu-usuario>/co-simulation-opentes
@@ -24,14 +24,14 @@ uv sync                       # .venv local, para a IDE e scripts fora dos cont�
 uv sync --group docs          # acrescenta as ferramentas da documentação
 ```
 
-O código de `teams/` (os submódulos dos times) e `temp/mosaik-opentes/` é
-montado por volume nos contêineres: uma mudança vale na próxima execução, sem
+O código de `teams/` (os submódulos dos times e o cenário Mosaik) é
+montado por volume nos contêineres, e uma mudança vale na próxima execução, sem
 reconstruir a imagem ([Serviços Docker](../reference/docker-services.md#volumes)).
 
 ## Conferir uma mudança
 
-O repositório não tem suíte de testes automatizados. A conferência é rodar o
-cenário e comparar com os números de referência:
+O repositório não tem suíte de testes automatizados. A conferência consiste em
+executar o cenário e comparar o resultado com os números de referência.
 
 | Mudança em | Rode | Confira |
 |---|---|---|
@@ -40,8 +40,8 @@ cenário e comparar com os números de referência:
 | caso ou circuito | `./run.sh caso`, depois os dois acima | os números de [Resultados](../results.md) |
 | `run.sh` ou console | `bash -n run.sh && bash -n cli/console.sh` e uma execução pelo console | sintaxe e fluxo |
 
-Não edite o `run.sh` ou o `docker-compose.yaml` enquanto uma execução estiver
-rodando: o bash lê o script aos poucos, e a execução em curso pode quebrar.
+Não edite o `run.sh` ou o `docker-compose.yaml` durante uma execução, porque o
+bash lê o script aos poucos e a execução em curso pode falhar.
 
 ## Comentários e textos
 

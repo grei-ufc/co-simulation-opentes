@@ -15,8 +15,8 @@
 
 ## O mecanismo de mercado
 
-A formulação do mercado transativo vem da tese de doutorado de Lucas Silveira
-Melo, capítulo 6:
+A formulação do mercado transativo vem do capítulo 6 da tese de doutorado de
+Lucas Silveira Melo.
 
 > MELO, L. S. *Modelo de simulação computacional multidomínio para análise de
 > redes elétricas inteligentes com aplicação em transações econômicas de

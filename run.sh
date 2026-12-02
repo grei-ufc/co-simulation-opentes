@@ -6,8 +6,9 @@
 #   ./run.sh --help        lista os comandos
 #   ./run.sh market        co-simulacao completa (o comando do dia a dia)
 #
-# Os resultados vao para output/market/ (analise por fase, o padrao) ou para
-# output/market_por_no/ (MARKET_FASE=0, analise por barra, para comparacao).
+# Os resultados vao para output/market/ (analise por fase, o padrao), para
+# output/market_por_no/ (MARKET_FASE=0, analise por barra, para comparacao) ou
+# para a pasta de OPENTES_SAIDA.
 
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"   # segue o link de ~/.local/bin/opentes
@@ -29,8 +30,9 @@ Comandos:
   market          Co-simulacao completa, em duas passadas sobre a mesma demanda
                   realizada: 'baseline' (programacao dos prosumidores, sem
                   mecanismo) e 'negociado' (negociacao multiagente e fase de
-                  operacao). Grava result_baseline.csv, result_negociado.csv e
-                  run.json.
+                  operacao). Grava result_baseline.csv, result_negociado.csv,
+                  run.json e, com a rede do projeto, msg_trace.csv e
+                  tscc_links.csv.
   centralizado    A mesma negociacao, sem agentes nem Mosaik, mais a liquidacao:
                   figuras.npz, dlmp.csv, flexibility.csv, transactions.csv e
                   market_series.csv. Rapido; e o que alimenta as figuras.
@@ -45,6 +47,7 @@ Comandos:
                   branch integration-<time>; sem a branch, fica no commit fixado.
 
 Variaveis mais usadas (todas em docker-compose.yaml):
+  OPENTES_SAIDA         pasta dos resultados dentro de output/
   CPLEX_HOME            instalacao do CPLEX no host (obrigatoria)
   MARKET_FASE           1 (padrao): tensao e preco sombra por fase; 0: por barra
   MARKET_DISPOSITIVO    independente (padrao, quatro fios) ou equilibrado
@@ -52,25 +55,24 @@ Variaveis mais usadas (todas em docker-compose.yaml):
   MARKET_CRITERIO       relativo (padrao, MARKET_EPS_REL=1e-3) ou absoluto
   MARKET_SCENARIOS      cenarios por prosumidor: 1 (padrao, deterministico) ou 3
   NET_BACKEND           omnet (padrao, a rede do projeto), ideal ou lossy
-  NET_TIME_SCALE        fracao do atraso nominal esperada em relogio (padrao 0.02)
+  NET_DROP_PROBABILITY  com lossy, a probabilidade de perda de cada mensagem
+  NET_TIME_SCALE        com lossy, fracao do atraso esperada em relogio (padrao 0.02)
   TSCC_CANAL            canal da rede: Link_6TiSCH_TSCH (padrao), Link_WiSUN_FAN,
-                        Link_6TiSCH, Link_WiSUN, RFMesh, PLC, Link_4G, Link_5G...
+                        RFMesh, PLC, Link_4G, Link_5G ou Link_Wired (cabo)
   TSCC_TOPOLOGIA        malha (padrao) ou estrela
   TSCC_SUBESTACAO       radio (padrao) ou cabo, para concentrador, DSO e mercado
-  TISCH_CELLS           fatias por enlace do Link_6TiSCH_TSCH (padrao 2)
-  TISCH_MAC             wisun, sem TSCC_CANAL, escolhe o Link_WiSUN_FAN
+  TISCH_CELLS           cells por enlace do Link_6TiSCH_TSCH (padrao 2)
   TISCH_RATE_BPS        taxa do Wi-SUN FAN: 50000 (padrao), 150000 ou 300000
-  COMM                  tscc (padrao, a rede do projeto) ou tese (servidor 6TiSCH de
-                        referencia, em temp/comm-opentes, para validacao)
+  MARKET_ROUND_TIMEOUT  espera, em relogio, antes de retransmitir uma mensagem
+                        perdida (padrao 15 s com omnet; 6 basta nos canais com perda)
 
 Exemplos:
   export CPLEX_HOME=$HOME/IBM/CPLEX_Studio2211/cplex
   opentes centralizado && opentes market && opentes figuras
   MARKET_FASE=0 opentes market
   NET_BACKEND=ideal opentes market          (rapido, sem rede)
-  TISCH_MAC=wisun OPENTES_SAIDA=market_wisun_50k opentes market
+  TSCC_CANAL=Link_WiSUN_FAN OPENTES_SAIDA=market_wisun_50k opentes market
   TSCC_CANAL=PLC TSCC_TOPOLOGIA=estrela OPENTES_SAIDA=market_plc opentes market
-  COMM=tese OPENTES_SAIDA=market_tese opentes market   (referencia da tese)
 EOF
 }
 
@@ -88,17 +90,15 @@ fi
 if [ -n "${OPENTES_SAIDA:-}" ]; then SAIDA="$OPENTES_SAIDA"
 elif [ "${MARKET_FASE:-1}" = "1" ]; then SAIDA=market; else SAIDA=market_por_no; fi
 export MOSAIK_OUTPUT_DIR="/app/output/$SAIDA"
-# A rede padrao e a do projeto: o OMNeT++ do TSCC (servico comm-tscc). `ideal` e
-# `lossy` ficam para testes rapidos, e COMM=tese usa o servidor 6TiSCH de
-# referencia (temp/comm-opentes), para validacao.
+# A rede padrao e a do projeto: o OMNeT++ do TSCC, alcancado pelo simulador de
+# comunicacao no laco do Mosaik. `ideal` e `lossy` ficam para testes rapidos.
 export NET_BACKEND="${NET_BACKEND:-omnet}"
-export COMM="${COMM:-tscc}"
 export NET_TIME_SCALE="${NET_TIME_SCALE:-0.02}"
 export MARKET_RUN_DIR="/app/output/$SAIDA"
 mkdir -p "output/$SAIDA"
 
 # Limpeza completa: containers, rede e orfaos. Os simuladores --remote aceitam
-# uma unica conexao e morrem depois dela, entao cada passada precisa deles novos.
+# uma unica conexao e encerram depois dela, entao cada passada precisa deles novos.
 _cleanup() {
     docker compose down --remove-orphans >/dev/null 2>&1 || true
     docker ps -aq --filter "name=opentes-" | xargs -r docker rm -f >/dev/null 2>&1 || true
@@ -148,34 +148,30 @@ _wait_log() {   # $1 = servico, $2 = padrao do log, $3 = descricao, $4 = segundo
 
 # Uma passada da co-simulacao. $1 = tag do resultado, $2 = MARKET_NEGOTIATE
 _passada() {
-    local tag="$1" negocia="$2"
+    local tag="$1" negocia="$2" sims="grid collector pade"
     _cleanup
     # As MESMAS variaveis nas duas chamadas do compose: se mudassem, o compose
     # recriaria o pade bem na hora em que o mosaik conecta.
     export RESULT_TAG="$tag" MARKET_NEGOTIATE="$negocia"
     if [ "$NET_BACKEND" = "omnet" ]; then
         export NET_TRACE="/app/output/$SAIDA/msg_trace.csv"
-        # A rede do projeto (comm-tscc) ou, com COMM=tese, o servidor 6TiSCH de
-        # referencia, no mesmo endereco. Com TISCH_MAC=wisun e sem TSCC_CANAL, o
-        # canal e o Wi-SUN FAN.
-        local rede=comm
-        if [ "$COMM" = "tscc" ]; then
-            rede=comm-tscc
-            if [ -z "${TSCC_CANAL:-}" ] && [ "${TISCH_MAC:-tsch}" = "wisun" ]; then
-                export TSCC_CANAL=Link_WiSUN_FAN
-            fi
-            export TSCC_LINKS_CSV="/output/$SAIDA/tscc_links.csv"
-        fi
-        docker compose up -d "$rede"
-        # A primeira vez compila o OMNeT++ e leva minutos.
-        _wait_log "$rede" "] pronto" "a rede de comunicacao ($rede)" 900
+        export TSCC_LINKS_CSV="/output/$SAIDA/tscc_links.csv"
+        # O OMNeT++ primeiro: o simulador de comunicacao o consulta assim que o
+        # Mosaik monta o cenario. A primeira vez compila e leva minutos.
+        docker compose up -d omnet
+        _wait_log omnet "] pronto" "o OMNeT++ (rede de comunicacao)" 900
+        sims="$sims comunicacao"
     fi
-    docker compose up -d grid collector pade
+    # shellcheck disable=SC2086
+    docker compose up -d $sims
     # Pela linha de log, e nao por TCP: o pade so fica pronto depois do listenTCP
-    # de todos os agentes, e os simuladores --remote morrem se forem sondados.
+    # de todos os agentes, e os simuladores --remote encerram se forem sondados.
     _wait_log pade "market-mas. pronto" "os agentes PADE" 120
     _wait_log collector "awaits connection" "o coletor" 60
     _wait_log grid "awaits connection" "o simulador OpenDSS" 60
+    if [ "$NET_BACKEND" = "omnet" ]; then
+        _wait_log comunicacao "awaits connection" "o simulador de comunicacao" 120
+    fi
     docker compose up --abort-on-container-exit --exit-code-from mosaik mosaik
 }
 
@@ -201,11 +197,16 @@ cmd_centralizado() {
 }
 
 cmd_figuras() {
+    # A figura de PER usa o levantamento da rede que a execucao
+    # simulou, quando existe; senao, o tisch_links.csv do caso.
+    local enlaces=()
+    [ -f "output/$SAIDA/tscc_links.csv" ] && enlaces=(--links "/app/output/$SAIDA/tscc_links.csv")
+    # O caso fica fora de /app, que e a pasta do cenario montada do host.
     docker compose run --rm --no-deps -v "$PWD/teams/tteso-market-opentes:/market:ro" \
-        -v "$PWD/$CASO:/app/data/13Bus" \
-        -e PYTHONPATH=/market -e MARKET_GRID_DIR=/app/data/13Bus \
-        -e MARKET_DATA_DIR=/app/data/13Bus -e MPLCONFIGDIR=/tmp \
-        mosaik python -m market_opentes.figuras --resultados "/app/output/$SAIDA"
+        -v "$PWD/$CASO:/caso:ro" \
+        -e PYTHONPATH=/market -e MARKET_GRID_DIR=/caso \
+        -e MARKET_DATA_DIR=/caso -e MPLCONFIGDIR=/tmp \
+        mosaik python -m market_opentes.figuras --resultados "/app/output/$SAIDA" "${enlaces[@]}"
     RESULT="output/$SAIDA/figuras/"
 }
 

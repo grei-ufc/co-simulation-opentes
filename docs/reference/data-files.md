@@ -18,8 +18,9 @@ O caso fica em `teams/tsre-der-opentes/data/13Bus/`. Uma parte é entrada
 | `spot_price.csv` | um dia de preço do mercado spot | dado de entrada |
 | `diagrama.png` | o diagrama unifilar do caso | figura |
 
-As curvas de PV saem das estações solares em `src/data/InfoPV/` (BR-PVGen):
-`power_station_metadata.csv` e `solar_station/PS_00N.csv`.
+As curvas de PV saem das estações solares (BR-PVGen) em
+`teams/tsre-der-opentes/data/InfoPV/`, nos arquivos `power_station_metadata.csv`
+e `solar_station/PS_00N.csv`.
 
 ## Gerados pelo `gen_ieee13_market.py`
 
@@ -30,21 +31,25 @@ As curvas de PV saem das estações solares em `src/data/InfoPV/` (BR-PVGen):
 | `config.json` | a alocação do armazenamento: de rede e de prosumidor, potência e capacidade |
 | `load_kw.csv`, `pv_kw.csv` | carga e geração de cada barra nos 96 intervalos de 15 min |
 | `scenario_pool.npz` | nove dias sintéticos de carga, geração e preço, para os cenários do prosumidor e a demanda realizada |
-| `nodes_xy.csv` | a posição de cada agente, com o comprimento real de cada linha, para a rede de rádio |
+| `nodes_xy.csv` | a posição de cada agente, com o comprimento real de cada linha, para a topologia da rede de comunicação |
 
 ## Gerados pelo `sensitivity.py` (fora do git)
 
 | Arquivo | Conteúdo |
 |---|---|
 | `sensitivity_day.npz` | dV/dP (`s`) e dV/dQ (`s_q`) por barra, a tensão de partida (`v0`) e as derivações do regulador (`taps`) em cada intervalo |
-| `sensitivity_fase.npz` | o mesmo por fase: linhas por (barra, fase), colunas pelas portas |
+| `sensitivity_fase.npz` | o mesmo por fase, com linhas por (barra, fase) e colunas pelas portas |
 
-## Gravados pelo servidor de rede
+## Levantamento de rádio de referência
 
 | Arquivo | Conteúdo |
 |---|---|
-| `tisch_links.csv` | cada par de agentes na rede 6TiSCH que o servidor simulou: distância, RSSI, erro de pacote (PER) e se o par virou enlace (`adjacent`) |
-| `tisch_links_wisun_<taxa>k.csv` | o mesmo para cada taxa do Wi-SUN FAN (fora do git) |
+| `tisch_links.csv` | cada par de agentes no levantamento de rádio da rede 6TiSCH da tese, com distância, RSSI, PER e se o par forma enlace (`adjacent`) |
+
+A rede do TSCC grava o levantamento de cada execução em
+`output/<pasta>/tscc_links.csv`, no mesmo formato. O `tisch_links.csv` do caso
+serve para repetir essa topologia (`TSCC_ENLACES=/grid-data/13Bus/tisch_links.csv`)
+e para a figura de PER quando a execução não tem levantamento próprio.
 
 ## Formato dos perfis
 

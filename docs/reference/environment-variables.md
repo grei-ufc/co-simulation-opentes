@@ -41,17 +41,18 @@ console grava as que configura em `.opentes.env`.
 | `MARKET_REALIZED_SPREAD` | `0.10` | no modo `perturb`, a perturbação máxima da programação de cada prosumidor (±10%) |
 | `MARKET_REALIZED_DAY` | `9` | no modo `day`, o dia do reservatório usado como realização |
 | `MARKET_V_ACAO_MIN`, `MARKET_V_ACAO_MAX` | `0.971`, `1.03` | limiar de ação da operação; o limite contado continua 0,97 e 1,03 pu |
-| `MARKET_ROUND_TIMEOUT` | vazio | tempo limite de cada ciclo antes de retransmitir; vazio é 120 s com entrega ideal e três janelas de tempo de rede nos outros backends |
+| `MARKET_ROUND_TIMEOUT` | vazio | tempo limite, em relógio real, de cada ciclo antes de retransmitir; vazio é 15 s com a rede no Mosaik (`omnet`), 120 s com entrega ideal e 60 s nominais com `lossy` |
 
 ## Rede entre os agentes
 
 | Variável | Padrão | O que muda |
 |---|---|---|
-| `NET_BACKEND` | `omnet` | `omnet` (a rede do projeto: o OMNeT++ do TSCC), `ideal` (entrega imediata) ou `lossy` (perda e atraso sorteados) |
-| `NET_TIME_SCALE` | `0.02` | fração do atraso nominal esperada em relógio real; com `1.0`, cada rodada espera todo o atraso da rede |
+| `NET_BACKEND` | `omnet` | `omnet` (a rede do projeto: os simuladores `comunicacao` e `omnet`, no laço do Mosaik), `ideal` (entrega imediata) ou `lossy` (perda e atraso sorteados, dentro dos agentes) |
+| `NET_TIME_SCALE` | `0.02` | com `lossy`, fração do atraso sorteado esperada em relógio real (com `omnet` não há espera, e o atraso é apenas tempo simulado) |
+| `MOSAIK_MAX_LOOP_ITERATIONS` | `100000` | levas de mensagens permitidas num mesmo instante do Mosaik (o laço entre agentes e rede) |
 | `NET_DROP_PROBABILITY` | `0.0` | com `lossy`, a probabilidade de cada mensagem se perder |
-| `NET_MESSAGE_SIZE` | `real` | tamanho informado à rede: `real` (conteúdo serializado) ou `declarado` (classes fixas da implementação de referência) |
-| `NET_TRACE` | vazio | arquivo do traço de mensagens; o `run.sh` o define com `omnet` |
+| `NET_MESSAGE_SIZE` | `real` | tamanho informado à rede, `real` (conteúdo serializado) ou `declarado` (classes fixas da implementação de referência) |
+| `NET_TRACE` | vazio | arquivo do traço de mensagens, que o `run.sh` define com `omnet` |
 
 ## OMNeT++
 
@@ -59,12 +60,10 @@ Só com `NET_BACKEND=omnet`, o padrão.
 
 | Variável | Padrão | O que muda |
 |---|---|---|
-| `TSCC_CANAL` | `Link_6TiSCH_TSCH` | canal (ou canais, separados por vírgula) do `Profiles.ned` do TSCC: `Link_6TiSCH_TSCH` e `Link_WiSUN_FAN` (o modelo da tese), `Link_6TiSCH`, `Link_WiSUN`, `RFMesh`, `PLC`, `Link_4G`, `Link_5G`, `Link_Wired`... |
+| `TSCC_CANAL` | `Link_6TiSCH_TSCH` | canal (ou canais, separados por vírgula) do `Profiles.ned` do TSCC, entre `Link_6TiSCH_TSCH` e `Link_WiSUN_FAN` (o modelo da tese) e `RFMesh`, `PLC`, `Link_4G`, `Link_5G` e `Link_Wired` (taxa fixa) |
 | `TSCC_TOPOLOGIA` | `malha` | `malha` (enlaces pelo modelo de rádio da tese, rotas multissalto) ou `estrela` (cada barra direto ao concentrador) |
 | `TSCC_SUBESTACAO` | `radio` | `radio` (como na tese) ou `cabo` (concentrador, DSO e mercado por `Link_Wired`) |
-| `TISCH_CELLS` | `2` | no `Link_6TiSCH_TSCH`, fatias por enlace a cada *slotframe* de 4,04 s |
-| `TISCH_MAC` | `tsch` | `wisun`, sem `TSCC_CANAL`, escolhe o `Link_WiSUN_FAN` |
-| `TISCH_RATE_BPS` | `50000` | no `Link_WiSUN_FAN`, a taxa do rádio: `50000`, `150000` ou `300000` |
-| `TSCC_ENLACES` | vazio | um `tisch_links.csv` a repetir, como `/grid-data/13Bus/tisch_links.csv`; vazio = levantamento de rádio sorteado com `TSCC_SEMENTE` |
-| `COMM` | `tscc` | `tscc` (a rede do projeto, do submódulo `teams/tscc-com-opentes`) ou `tese` (o servidor 6TiSCH de `temp/comm-opentes`, referência de validação) |
-| `TISCH_ARGS` | vazio | com `COMM=tese`, parâmetros extras do `Tisch.ned` na linha de comando do OMNeT++, como `--**.tisch.colocated_wired=true` |
+| `TISCH_CELLS` | `2` | no `Link_6TiSCH_TSCH`, número de *cells* por enlace a cada *slotframe* de 4,04 s |
+| `TISCH_RATE_BPS` | `50000` | no `Link_WiSUN_FAN`, a taxa do rádio, `50000`, `150000` ou `300000` |
+| `TSCC_ENLACES` | vazio | um `tisch_links.csv` a repetir, como `/grid-data/13Bus/tisch_links.csv` (vazio, o levantamento de rádio é sorteado com `TSCC_SEMENTE`) |
+| `TSCC_SEMENTE` | `0` | semente do levantamento de rádio e do `AgentNode` |

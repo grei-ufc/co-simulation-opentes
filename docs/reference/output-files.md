@@ -1,14 +1,15 @@
 # Arquivos de saída
 
-Cada execução grava em `output/<pasta>/`: `market` (por fase), `market_por_no`
-(`MARKET_FASE=0`) ou a pasta de `OPENTES_SAIDA`
+Cada execução grava em `output/<pasta>/`, que é `market` (por fase),
+`market_por_no` (`MARKET_FASE=0`) ou a pasta de `OPENTES_SAIDA`
 ([CLI](cli.md#pasta-de-resultados)). A pasta `output/` fica fora do git.
 
 | Arquivo | Comando | Conteúdo |
 |---|---|---|
 | `result_baseline.csv`, `result_negociado.csv` | `market` | tensão de cada fase de cada barra e potência de cada barra e porta, a cada 15 min |
 | `run.json` | `market` | configuração da execução, histórico da negociação distribuída, registro de cada janela da operação, tempo de rede por ciclo e retransmissões |
-| `msg_trace.csv` | `market` com `omnet` | cada mensagem: remetente, destino, tamanho, atraso, perda |
+| `msg_trace.csv` | `market` com `omnet` | uma linha por mensagem, com remetente, destino, tamanho, atraso e perda |
+| `tscc_links.csv` | `market` com `omnet` | o levantamento dos enlaces da rede simulada, com distância, RSSI, PER e se o par forma enlace |
 | `figuras.npz`, `history.json` | `centralizado` | tensões, programações, λ e a trilha de cada rodada |
 | `dlmp.csv`, `flexibility.csv` | `centralizado` | preço locacional por porta e intervalo, e quanto cada porta deslocou |
 | `transactions.csv`, `market_series.csv` | `centralizado` | energia e custo nos mercados bilateral e spot, no dia e por intervalo |

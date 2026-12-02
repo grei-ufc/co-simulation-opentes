@@ -3,12 +3,11 @@ ARG PYTHON_VERSION=3.12.11
 FROM python:${PYTHON_VERSION}-slim
 
 LABEL maintainer="GREI-UFC"
-LABEL description="Mosaik: orquestrador do cenario de mercado e coletor de resultados do OpenTES."
+LABEL description="Mosaik: orquestrador do cenario de mercado do OpenTES (e figuras)."
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONPATH=/app
-ENV MOSAIK_SCENARIO=scenarios/market.py
 
 WORKDIR /app
 
@@ -23,4 +22,4 @@ RUN pip install --no-cache-dir \
 
 COPY . /app/
 
-CMD ["sh", "-c", "python -u \"$MOSAIK_SCENARIO\""]
+CMD ["python", "-u", "scenarios/market.py"]

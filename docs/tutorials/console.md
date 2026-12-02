@@ -1,14 +1,14 @@
 # Usando o console
 
-O console é a forma do dia a dia de operar a plataforma: mostra se o ambiente
-está pronto, guarda a configuração entre sessões e acompanha cada execução. Ele
-só chama o `run.sh`, então tudo o que faz também funciona por linha de comando
+O console é a forma usual de operar a plataforma. Ele mostra se o ambiente está
+pronto, guarda a configuração entre sessões e acompanha cada execução. Como ele
+apenas chama o `run.sh`, tudo o que faz também funciona por linha de comando
 ([CLI](../reference/cli.md)).
 
 ## Abrir
 
 ```bash
-./run.sh          # ou: opentes, com o link da Instalação
+./run.sh          # ou opentes, com o link da Instalação
 ```
 
 A tela inicial mostra o logo, o estado do ambiente (Docker, imagens, CPLEX e as
@@ -30,7 +30,7 @@ matrizes do caso), a configuração atual e o menu.
 | `f` | abrir a pasta das figuras |
 | `d` | documentação (abre este site) |
 | `b` | construir as imagens (`docker compose build`) |
-| `x` | reiniciar o ambiente: derruba contêineres presos |
+| `x` | reiniciar o ambiente, encerrando contêineres presos |
 | `h` | atalhos de linha de comando |
 | `q` | sair |
 
@@ -47,7 +47,7 @@ A tecla `c` abre a configuração:
 | Formulação | por fase (padrão) ou por barra |
 | Inversor | quatro fios (padrão) ou três fios; só na análise por fase |
 | Regulador | derivações pela previsão (padrão) ou neutro |
-| Rede entre agentes | ideal; 6TiSCH com 1 a 20 fatias por enlace; Wi-SUN FAN a 50, 150 ou 300 kbps; com perda, em % por mensagem; rede do TSCC, com canal, topologia (malha ou estrela) e subestação (rádio ou cabo) |
+| Rede entre agentes | OMNeT++, a rede do projeto (padrão), com canal (6TiSCH com TSCH e 1 a 20 *cells*, Wi-SUN FAN a 50, 150 ou 300 kbps, RF Mesh, PLC, 4G, 5G ou cabo), topologia (malha ou estrela) e subestação (rádio ou cabo); ideal; ou com perda, em % por mensagem |
 | Critério de parada | relativo (padrão) ou absoluto |
 | Tolerância | `ε_rel` do critério relativo ou `ε` do absoluto |
 | Cenários do prosumidor | 1 (determinístico) ou 3 |
@@ -61,25 +61,26 @@ sessão.
 
 ## Uma pasta por configuração
 
-Cada configuração grava numa pasta própria de `output/`, para uma execução não
-apagar a outra. O nome é montado assim:
+Cada configuração grava numa pasta própria de `output/`, para que uma execução
+não apague a outra. O nome é montado com as partes abaixo.
 
 | Parte | Quando |
 |---|---|
 | `market` | análise por fase |
 | `market_por_no` | análise por barra |
 | `_equilibrado` | inversor de três fios |
-| `_omnet` | rede 6TiSCH, com `_c5`, `_c20`... quando não usa 2 fatias |
-| `_wisun_50k` | rede Wi-SUN FAN, com a taxa |
+| `_6tisch`, `_wisun`, `_rfmesh`, `_plc`, `_4g`, `_5g`, `_cabo` | o canal da rede do projeto, com `_c5`, `_c20`... quando o 6TiSCH não usa 2 *cells* e `_50k`, `_150k`... com a taxa do Wi-SUN FAN |
+| `_estrela`, `_cabo` | topologia em estrela e subestação por cabo, quando não são as padrão |
 | `_perda` | canal com perda |
-| `_tscc_<canal>_<topologia>_<subestação>` | rede do TSCC, com as fatias ou a taxa nos canais da tese |
 
-Por exemplo, por fase com Wi-SUN a 50 kbps grava em `output/market_wisun_50k/`.
+Sem `_6tisch`... no nome, a execução foi com a entrega ideal. Por exemplo, por
+fase com Wi-SUN FAN a 50 kbps grava em `output/market_wisun_50k/`.
 Fora do console, a variável `OPENTES_SAIDA` escolhe a pasta.
 
 ## Um estudo pelo console
 
-1. `c`, depois `4` (Rede entre agentes), escolha `2` (6TiSCH) e mantenha 2
-   fatias; `v` para voltar.
-2. `4` (Fluxo completo). Com a 6TiSCH, a co-simulação leva de 17 a 18 minutos.
-3. `s` para o resumo e `f` para as figuras, em `output/market_omnet/figuras/`.
+1. `c`, depois `4` (Rede entre agentes), escolha `1` (OMNeT++), o canal `1`
+   (6TiSCH com TSCH), mantenha 2 *cells*, malha e rádio, e volte com `v`.
+2. `4` (Fluxo completo). Com a rede no laço do Mosaik, o fluxo leva cerca de
+   4 minutos, 3 deles na co-simulação.
+3. `s` para o resumo e `f` para as figuras, em `output/market_6tisch/figuras/`.

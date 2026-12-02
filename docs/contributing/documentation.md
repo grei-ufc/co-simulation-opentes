@@ -31,7 +31,7 @@ docs/
 ```
 
 Uma página nova só aparece no menu depois de entrar no `nav` do `mkdocs.yml`.
-As páginas de `reference/api/` têm só o título e as diretivas `::: modulo`; o
+As páginas de `reference/api/` têm só o título e as diretivas `::: modulo`, e o
 conteúdo vem das docstrings, pelo mkdocstrings.
 
 ## Antes de enviar
@@ -40,18 +40,16 @@ conteúdo vem das docstrings, pelo mkdocstrings.
 uv run --group docs mkdocs build --strict
 ```
 
-O `--strict` transforma qualquer aviso em erro: link quebrado, página fora do
-`nav`, módulo que a API não encontra. É o mesmo build que o CI roda em cada pull
-request.
+O `--strict` transforma qualquer aviso em erro, como um link quebrado, uma
+página fora do `nav` ou um módulo que a API não encontra. É o mesmo build que o
+CI executa em cada pull request.
 
 ## Publicação
 
-O workflow `.github/workflows/ci.yml` tem dois jobs:
-
-- `docs`: o build com `--strict`, em todo push para `main` e em todo pull
-  request;
-- `deploy`: só em push para `main`, depois do `docs`, publica o site na branch
-  `gh-pages` com `mkdocs gh-deploy`.
+No workflow `.github/workflows/ci.yml`, o job `docs` faz o build com `--strict`
+em todo push para `main` e em todo pull request. O `deploy` roda só em
+push para `main`, depois do `docs`, e publica o site na branch `gh-pages` com
+`mkdocs gh-deploy`.
 
 O site fica em <https://grei-ufc.github.io/co-simulation-opentes/>. Na primeira
 publicação, um administrador do repositório precisa ativar o GitHub Pages em

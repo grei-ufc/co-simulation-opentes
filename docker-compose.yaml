@@ -1,57 +1,34 @@
 name: opentes
 
 # Co-simulacao do mercado transativo sobre a IEEE 13 barras. O codigo de cada
-# time vem dos submodulos em teams/ (git submodule), montado nos conteineres;
-# temp/ guarda o que ainda nao foi absorvido por um time (imagens, o cenario e a
-# rede 6TiSCH) e se esvazia a medida que cada time assume a sua parte.
-# Cinco servicos, um por dominio, mais a alternativa do TSCC para a rede:
+# simulador vem de teams/: os submodulos dos times (git submodule) e o cenario
+# Mosaik do projeto (teams/mosaik-opentes). Cada servico e construido pelo
+# Dockerfile do proprio time e monta o codigo do time:
 #
-#   comm-tscc  OMNeT++: a rede do projeto (TSCC) entre os agentes
-#   comm       o servidor 6TiSCH da tese, referencia de validacao (COMM=tese)
-#   grid       OpenDSS: o circuito, resolvido a cada passo de 15 min
-#   collector  grava as tensoes e potencias de cada passo num CSV
-#   pade       os agentes PADE (prosumidores, concentrador, DSO, mercado)
-#   mosaik     o orquestrador: liga os agentes ao circuito no mesmo relogio
+#   omnet        OMNeT++ (TSCC): a rede de comunicacao, em processo e laco
+#                proprios; so conversa com o `comunicacao`, por ZeroMQ
+#   comunicacao  simulador Mosaik da rede de comunicacao (TSCC)
+#   grid         OpenDSS (TSRE): o circuito, resolvido a cada passo de 15 min
+#   collector    coletor dos resultados (TSRE)
+#   pade         os agentes PADE (TTESO): prosumidores, concentrador, DSO, mercado
+#   mosaik       o orquestrador (mosaik-opentes): todos os simuladores acima, menos
+#                o OMNeT++, num so laco do Mosaik
 #
 # Nao suba na mao: use ./run.sh, que sobe na ordem certa e espera cada um ficar
-# pronto. Os simuladores --remote (grid e collector) aceitam UMA conexao e
-# encerram; nao os sonde por TCP.
+# pronto. Os simuladores --remote aceitam UMA conexao e encerram; nao os sonde
+# por TCP.
 
 services:
-  comm:
-    build:
-      context: ./temp/comm-opentes
-      dockerfile: Dockerfile
-    image: opentes/comm:local
-    container_name: opentes-comm
-    expose:
-      - "5556"
-    volumes:
-      - ./temp/comm-opentes:/root/models
-      # Posicoes dos agentes e saida `tisch_links.csv` (a rede de radio simulada).
-      - ./teams/tsre-der-opentes/data:/grid-data
-    command: >-
-      bash -lc "source /root/omnetpp/setenv &&
-      opp_makemake -f --deep -O out -o sim_exec -lzmq && make -j4 &&
-      ./sim_exec -u Cmdenv -c General
-      --**.tisch.mac='\"${TISCH_MAC:-tsch}\"'
-      --**.tisch.cells_per_slotframe=${TISCH_CELLS:-2}
-      --**.tisch.phy_rate_bps=${TISCH_RATE_BPS:-50000}
-      ${TISCH_ARGS:-}"
-    networks:
-      - opentes-net
-
-  # A rede de comunicacao do TSCC (teams/tscc-com-opentes), no modo de consulta
-  # por mensagem: cada envio de um agente atravessa os AgentNodes da topologia
-  # IEEE 13 do TSCC. Responde no mesmo endereco do `comm` (alias), e o run.sh sobe
-  # um ou outro. Todos os canais do TSCC servem; os da tese (Link_6TiSCH_TSCH e
-  # Link_WiSUN_FAN) reproduzem o `comm`.
-  comm-tscc:
+  # O OMNeT++ do TSCC no modo de consulta por mensagem (ServidorConsulta): gera a
+  # topologia IEEE 13 (`python -m cosim.ieee13`), compila e espera consultas na
+  # porta 5556. Todos os canais do TSCC servem; os da tese (Link_6TiSCH_TSCH e
+  # Link_WiSUN_FAN) reproduzem a rede LPWA de Melo (2022).
+  omnet:
     build:
       context: ./teams/tscc-com-opentes/omnet-dir
       dockerfile: Dockerfile
-    image: opentes/comm-tscc:local
-    container_name: opentes-comm-tscc
+    image: opentes/omnet:local
+    container_name: opentes-omnet
     expose:
       - "5556"
     environment:
@@ -89,9 +66,29 @@ services:
       opp_makemake -f --deep -o sim_exec -lzmq && make -j4 &&
       ./sim_exec -u Cmdenv -f consulta.ini"
     networks:
-      opentes-net:
-        aliases:
-          - comm
+      - opentes-net
+
+  # O simulador Mosaik da rede de comunicacao (TSCC, mosaik-dir/omnet_consulta.py):
+  # entra no laco do Mosaik com os agentes e consulta o OMNeT++ por ZeroMQ.
+  comunicacao:
+    build:
+      context: ./teams/tscc-com-opentes/mosaik-dir
+      dockerfile: Dockerfile
+    image: opentes/comunicacao:local
+    container_name: opentes-comunicacao
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+      - OMNET_HOST=omnet
+      - OMNET_PORT=5556
+    volumes:
+      - ./teams/tscc-com-opentes/mosaik-dir:/app:ro
+    working_dir: /app
+    command: python -u omnet_consulta.py --remote 0.0.0.0:5674
+    expose:
+      - "5674"
+    networks:
+      - opentes-net
 
   grid:
     build:
@@ -136,7 +133,7 @@ services:
 
   pade:
     build:
-      context: ./temp/pade-opentes
+      context: ./teams/tteso-agents-opentes
       dockerfile: Dockerfile
     image: opentes/pade:local
     container_name: opentes-pade
@@ -167,8 +164,8 @@ services:
       # converge em 48 rodadas por barra, 42 por fase e 63 com o inversor de tres
       # fios; o teto fica com folga.
       - MARKET_MAX_ROUNDS=${MARKET_MAX_ROUNDS:-150}
-      # Tempo limite de relogio de cada ciclo antes de retransmitir. Vazio: 120 s
-      # com entrega ideal e tres janelas de tempo de rede nos outros backends.
+      # Tempo limite de relogio de cada ciclo antes de retransmitir. Vazio: 15 s
+      # pela rede do OMNeT++ no Mosaik, 120 s com entrega ideal.
       - MARKET_ROUND_TIMEOUT=${MARKET_ROUND_TIMEOUT:-}
       - MARKET_ALPHA=${MARKET_ALPHA:-0.6}
       # Criterio de parada: `relativo` para quando o desacordo entre
@@ -199,8 +196,9 @@ services:
       - MARKET_SOLVER_PATH=/opt/cplex/bin/x86-64_linux/cplex
       # Fator de potencia do armazenamento. `none` e a hipotese dQ = 0.
       - MARKET_STORAGE_PF=${MARKET_STORAGE_PF:-none}
-      # Camada de rede entre os agentes: `omnet` (a rede do projeto, servico
-      # comm-tscc), `ideal` (entrega imediata) ou `lossy` (perda e atraso sorteados).
+      # Camada de rede entre os agentes: `omnet` (a rede do projeto, pelos
+      # servicos comunicacao e omnet, no laco do Mosaik), `ideal` (entrega
+      # imediata) ou `lossy` (perda e atraso sorteados).
       - NET_BACKEND=${NET_BACKEND:-omnet}
       - NET_TIME_SCALE=${NET_TIME_SCALE:-0.02}
       # Probabilidade de perda por mensagem no backend `lossy`.
@@ -209,8 +207,6 @@ services:
       # Tamanho informado a rede: `real` usa o conteudo serializado;
       # `declarado`, as classes de tamanho fixas da implementacao de referencia.
       - NET_MESSAGE_SIZE=${NET_MESSAGE_SIZE:-real}
-      - OMNET_HOST=comm
-      - OMNET_NET_PORT=5556
     expose:
       - "5678"
     volumes:
@@ -228,7 +224,7 @@ services:
 
   mosaik:
     build:
-      context: ./temp/mosaik-opentes
+      context: ./teams/mosaik-opentes
       dockerfile: Dockerfile
     image: opentes/mosaik:local
     container_name: opentes-mosaik
@@ -244,12 +240,15 @@ services:
       - MARKET_CIRCUIT=/app/data/13Bus/Master.dss
       - MARKET_FASE=${MARKET_FASE:-1}
       - MARKET_REGULADOR=${MARKET_REGULADOR:-previsao}
+      - NET_BACKEND=${NET_BACKEND:-omnet}
       - PADE_HOST=pade
       - PADE_PORT=5678
+      - COMUNICACAO_HOST=comunicacao
+      - COMUNICACAO_PORT=5674
       - OPENDSS_HOST=grid
       - ELEC_COLLECTOR_HOST=collector
     volumes:
-      - ./temp/mosaik-opentes:/app
+      - ./teams/mosaik-opentes:/app
       - ./output:/app/output
     command: python -u scenarios/market.py
     networks:

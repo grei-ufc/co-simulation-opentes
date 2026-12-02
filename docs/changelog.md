@@ -3,6 +3,38 @@
 As mudanças entram no `main` por pull request. A lista abaixo resume cada um,
 do mais recente ao mais antigo.
 
+## A rede de comunicação no laço do Mosaik
+
+- O simulador de comunicação passa a ser um simulador do Mosaik, o `Comunicacao`
+  (`teams/tscc-com-opentes/mosaik-dir/omnet_consulta.py`, contêiner
+  `comunicacao`), no mesmo laço dos agentes, do OpenDSS e do coletor. O OMNeT++
+  (contêiner `omnet`) roda em processo e laço próprios e se comunica apenas com
+  ele, por ZeroMQ. Antes, os agentes consultavam o OMNeT++ diretamente, por fora
+  do Mosaik.
+- Cada agente que usa o meio é uma entidade `AgenteRede` do simulador dos
+  agentes, ligada a um `No` do simulador de comunicação. As mensagens saem em
+  `msg_out`, e os relatórios de entrega voltam em `msg_in`. Como a negociação
+  acontece dentro de um passo de 15 min, os dois simuladores ficam num
+  `world.group()` com a volta `weak`, o simulador dos agentes passa a ser
+  `hybrid` e o laço se repete no mesmo instante.
+- O resultado não muda, com 42 rodadas, os 95 intervalos de operação com 33
+  corrigidos, o mesmo resultado elétrico e o ciclo 3 entre 472 e 541 s de rede,
+  com a 6TiSCH da tese e com o Wi-SUN FAN. O atraso deixa de ser esperado em
+  relógio real, e a passada negociada cai de 24 para menos de 3 min.
+- `teams/` passa a ter os cinco componentes, os quatro submódulos e o cenário
+  `teams/mosaik-opentes` (antes em `temp/`). Cada contêiner é construído pelo
+  Dockerfile do time, e por isso o dos agentes vai para o `tteso-agents-opentes`
+  e o do simulador de comunicação para o `mosaik-dir` do TSCC. A pasta `temp/`
+  deixa de existir, e com ela o servidor 6TiSCH de referência (`COMM=tese`).
+- As branches de integração dos times passam a guardar só o que a co-simulação
+  usa, e o restante continua no `main` de cada um. O `market_opentes` lê o caso
+  IEEE 13 do TSRE, a única cópia.
+- A rede do TSCC fica com sete canais, todos montados sobre o caso: 6TiSCH com
+  TSCH e Wi-SUN FAN, do modelo da tese, e RF Mesh, PLC, 4G, 5G e cabo, de taxa
+  fixa. Saem o `Link_6TiSCH` e o `Link_WiSUN` de taxa fixa, que tinham o nome das
+  tecnologias da tese sem o MAC do rádio, os canais das topologias genéricas
+  do TSCC e o `TISCH_MAC`, que repetia o `TSCC_CANAL=Link_WiSUN_FAN`.
+
 ## Código dos times por submódulo git
 
 - A rede do TSCC entra pelo submódulo `teams/tscc-com-opentes` (serviço
@@ -12,7 +44,7 @@ do mais recente ao mais antigo.
   disponíveis (`TSCC_CANAL`), e a topologia e a subestação são opções
   (`TSCC_TOPOLOGIA`, `TSCC_SUBESTACAO`). Com os canais da tese e a mesma
   topologia de rádio, as 2.978 mensagens de um dia de mercado têm o mesmo
-  atraso e a mesma perda que no `comm-opentes`, e o mercado fecha nas mesmas 42
+  atraso e a mesma perda que no `comm-opentes`, e o mercado converge nas mesmas 42
   rodadas com o mesmo resultado elétrico.
 - O console ganha a rede do TSCC no menu de rede, com canal, topologia e
   subestação.
@@ -26,7 +58,7 @@ do mais recente ao mais antigo.
   e `agents/`, e `simulators/grid-opentes/src/simulators/opendss/` com o
   `opendss_simulator.py`. A pasta `simulators/` deixa de existir: `teams/` faz o
   papel dela, e `grid-opentes/`, `pade-opentes/`, `mosaik-opentes/` e
-  `comm-opentes/` (as imagens e a cola da integração) vão para `temp/`, pasta
+  `comm-opentes/` (as imagens e o código de ligação da integração) vão para `temp/`, pasta
   provisória que se esvazia à medida que cada time absorve a sua parte
   (`temp/README.md`). O contêiner `grid` roda o adaptador do TSRE direto
   (`python -m simulators.opendss.api_opendss`), e a imagem `pade` instala o
@@ -35,8 +67,8 @@ do mais recente ao mais antigo.
   `integration-tsre`, reduzida ao que o caso usa: o adaptador do OpenDSS, o
   coletor do TSRE, o caso IEEE 13 e as ferramentas que o geram. Os contêineres
   `grid` e `collector` deixam de usar `temp/grid-opentes` e o coletor antigo.
-- O coletor do TSRE grava `NaN` na fase que a barra não tem, no lugar de `0.0`:
-  a ARGOS do TSDQ lê `0.0` como tensão crítica.
+- O coletor do TSRE grava `NaN` na fase que a barra não tem, no lugar de `0.0`,
+  porque a ARGOS do TSDQ lê `0.0` como tensão crítica.
 - Novo comando `opentes submodulos [atualizar]`, e o `run.sh` passa a esperar o
   `grid` ficar pronto, pelo log, antes de subir o Mosaik.
 - Página nova: [Organização dos repositórios](explanation/repositories.md).
@@ -73,8 +105,8 @@ do mais recente ao mais antigo.
   agentes sem corrida.
 - Console interativo no `./run.sh` e o comando `opentes`.
 - Diagnóstico da 6TiSCH e retransmissão na verificação de operação.
-- Wi-SUN FAN como alternativa à 6TiSCH (`TISCH_MAC=wisun`) e fatias por enlace
-  configuráveis (`TISCH_CELLS`).
+- Wi-SUN FAN como alternativa à 6TiSCH (`TISCH_MAC=wisun`) e número de *cells*
+  por enlace configurável (`TISCH_CELLS`).
 - Limpeza do repositório: só o mercado sobre a IEEE 13.
 
 ## #9, 01/10/2026: site de documentação

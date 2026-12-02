@@ -1,20 +1,20 @@
 # Rodar um simulador sozinho
 
-O `run.sh` sobe os contêineres juntos e na ordem certa. Para testar ou estudar
-uma parte, cada uma também roda isolada.
+O `run.sh` sobe os contêineres juntos e na ordem necessária. Para testar ou
+estudar uma parte, cada uma também pode ser executada isolada.
 
-## O mercado, sem agentes nem mosaik
+## O mercado, sem agentes nem Mosaik
 
 ```bash
 ./run.sh centralizado
 ```
 
-A decomposição dual num laço único, na imagem `opentes/pade`. Fora do Docker, o
+O comando executa a decomposição dual num laço único, na imagem `opentes/pade`. Fora do Docker, o
 mesmo pacote está no
 [tteso-market-opentes](https://grei-ufc.github.io/tteso-market-opentes/), com o
 caso embutido.
 
-## Os agentes, sem mosaik
+## Os agentes, sem Mosaik
 
 A negociação entre os agentes PADE, sem OpenDSS nem OMNeT++, está no
 [tteso-agents-opentes](https://grei-ufc.github.io/tteso-agents-opentes/)
@@ -23,7 +23,7 @@ A negociação entre os agentes PADE, sem OpenDSS nem OMNeT++, está no
 ## Um exemplo do PADE
 
 A imagem `opentes/pade` traz o PADE 3.0 (o pacote `pade-agents` do PyPI) com os
-exemplos:
+exemplos do próprio pacote.
 
 ```bash
 docker compose build pade
@@ -32,23 +32,24 @@ docker run --rm -w /usr/local/lib/python3.12/site-packages/pade/tests/agent_exam
 ```
 
 O `start-runtime` sobe o AMS, o Sniffer e o script dos agentes, e grava a sessão
-em `logs/`. A lista dos exemplos está no README de `temp/pade-opentes/`, e
-as versões comentadas, com o registro da migração para o PADE 3.0, no
+em `logs/`. As versões comentadas dos exemplos, com o registro da migração para
+o PADE 3.0, estão na branch `main` do
 [tteso-agents-opentes](https://github.com/grei-ufc/tteso-agents-opentes)
 (`exemplos/`).
 
-## O servidor de rede
+## O OMNeT++
 
 ```bash
-docker compose up comm      # a primeira vez compila e leva alguns minutos
+docker compose up omnet     # a primeira vez compila e leva alguns minutos
 ```
 
-O servidor anuncia `[6TiSCH] pronto` no log quando aceita consultas, na porta
-5556, e fica esperando.
+O OMNeT++ escreve `[TSCC] pronto` no log quando passa a aceitar consultas, na
+porta 5556, e fica aguardando. Fora do laço do Mosaik, ele responde a qualquer cliente
+ZeroMQ no contrato de `teams/tscc-com-opentes/docs/INTEGRACAO_OPENTES.md`.
 
 ## O grid
 
 O caso e as matrizes rodam pela imagem do grid, como em
 [Regenerar o caso](regenerate-case.md#passo-a-passo-pela-imagem-do-grid). O
-simulador em si (`simulators.opendss.api_opendss --remote`, do TSRE) só faz sentido com o mosaik do
-outro lado, e aceita uma única conexão.
+simulador em si (`simulators.opendss.api_opendss --remote`, do TSRE) só funciona
+conectado ao Mosaik, e aceita uma única conexão.

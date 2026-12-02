@@ -42,19 +42,19 @@ pausa() { printf '\n %sEnter para voltar ao menu%s ' "$CINZA" "$NORMAL"; read -r
 # Configuracao: valores padrao, leitura e gravacao de .opentes.env
 # --------------------------------------------------------------------------
 CHAVES=(MARKET_FASE MARKET_DISPOSITIVO MARKET_REGULADOR NET_BACKEND NET_TIME_SCALE
-        NET_DROP_PROBABILITY TISCH_MAC TISCH_CELLS TISCH_RATE_BPS MARKET_CRITERIO
+        NET_DROP_PROBABILITY TISCH_CELLS TISCH_RATE_BPS MARKET_CRITERIO
         MARKET_EPS_REL MARKET_EPS MARKET_SCENARIOS CPLEX_HOME
         TSCC_CANAL TSCC_TOPOLOGIA TSCC_SUBESTACAO)
 
 # Canais da rede do projeto (Profiles.ned do TSCC): identificador, nome no menu,
-# descricao e sufixo da pasta de resultados.
-CANAIS=(Link_6TiSCH_TSCH Link_WiSUN_FAN Link_6TiSCH Link_WiSUN RFMesh PLC Link_4G Link_5G Link_Wired)
-CANAIS_NOME=("6TiSCH com TSCH" "Wi-SUN FAN" "6TiSCH simplificado" "Wi-SUN simplificado"
-             "RF Mesh" "PLC" "4G" "5G" "Cabo")
-CANAIS_DESC=("fatias reservadas por enlace, o modelo da tese" "acesso por disputa (CSMA/CA), 50 a 300 kbps"
-             "50 kbps, perda pela distância" "150 kbps, perda pela distância" "150 kbps"
-             "100 kbps" "50 Mbps" "500 Mbps" "1 Gbps")
-CANAIS_PASTA=(6tisch wisun 6tisch_simples wisun_simples rfmesh plc 4g 5g cabo)
+# descricao e sufixo da pasta de resultados. Os dois primeiros sao o modelo da
+# tese; os demais tem taxa fixa e perda pela distancia.
+CANAIS=(Link_6TiSCH_TSCH Link_WiSUN_FAN RFMesh PLC Link_4G Link_5G Link_Wired)
+CANAIS_NOME=("6TiSCH com TSCH" "Wi-SUN FAN" "RF Mesh" "PLC" "4G" "5G" "Cabo")
+CANAIS_DESC=("cells reservadas por enlace, o modelo da tese" "acesso por disputa (CSMA/CA), 50 a 300 kbps"
+             "150 kbps, perda pela distância" "100 kbps, perda pela distância"
+             "50 Mbps" "500 Mbps" "1 Gbps")
+CANAIS_PASTA=(6tisch wisun rfmesh plc 4g 5g cabo)
 
 canal_indice() {   # $1 = identificador; devolve o indice em CANAIS (0 se desconhecido)
     local i
@@ -64,11 +64,11 @@ canal_indice() {   # $1 = identificador; devolve o indice em CANAIS (0 se descon
 
 padroes() {
     MARKET_FASE=1; MARKET_DISPOSITIVO=independente; MARKET_REGULADOR=previsao
-    # A rede do projeto: o OMNeT++ do TSCC, com o 6TiSCH com TSCH (2 fatias por
+    # A rede do projeto: o OMNeT++ do TSCC, com o 6TiSCH com TSCH (2 cells por
     # enlace), em malha e com a subestacao pelo radio, a configuracao da tese.
     NET_BACKEND=omnet; NET_TIME_SCALE=0.02; NET_DROP_PROBABILITY=0.0
     TSCC_CANAL=Link_6TiSCH_TSCH; TSCC_TOPOLOGIA=malha; TSCC_SUBESTACAO=radio
-    TISCH_MAC=tsch; TISCH_CELLS=2; TISCH_RATE_BPS=50000
+    TISCH_CELLS=2; TISCH_RATE_BPS=50000
     MARKET_CRITERIO=relativo; MARKET_EPS_REL=1e-3; MARKET_EPS=1e-3
     MARKET_SCENARIOS=1
     CPLEX_HOME="${CPLEX_HOME:-}"
@@ -89,6 +89,10 @@ carregar() {
             [ "$chave" = "$k" ] && printf -v "$k" '%s' "$valor"
         done
     done < "$CONF"
+    # Um canal que saiu da lista (de uma configuracao antiga) volta ao padrao.
+    local c conhecido=0
+    for c in "${CANAIS[@]}"; do [ "$c" = "$TSCC_CANAL" ] && conhecido=1; done
+    [ "$conhecido" = 1 ] || TSCC_CANAL=Link_6TiSCH_TSCH
 }
 
 salvar() {
@@ -102,9 +106,6 @@ salvar() {
 exportar() {
     local k
     for k in "${CHAVES[@]}"; do export "${k?}"; done
-    # O console usa sempre a rede do projeto; o servidor da tese fica so no
-    # run.sh (COMM=tese), como referencia de validacao.
-    export COMM=tscc
     export OPENTES_SAIDA
     OPENTES_SAIDA="$(saida)"
 }
@@ -136,10 +137,10 @@ desc_rede() {
         lossy) echo "com perda ($(awk "BEGIN{printf \"%g\", $NET_DROP_PROBABILITY*100}")%)" ;;
         omnet) local c="${CANAIS_NOME[$(canal_indice "$TSCC_CANAL")]}"
                case "$TSCC_CANAL" in
-                   Link_6TiSCH_TSCH) c="$c, $TISCH_CELLS fatia(s)" ;;
+                   Link_6TiSCH_TSCH) c="$c, $TISCH_CELLS cell(s)" ;;
                    Link_WiSUN_FAN) c="$c, $(( TISCH_RATE_BPS / 1000 )) kbps" ;;
                esac
-               echo "OMNeT++: $c, $TSCC_TOPOLOGIA, subestação por $TSCC_SUBESTACAO" ;;
+               echo "OMNeT++: $c, $TSCC_TOPOLOGIA, subestação por $([ "$TSCC_SUBESTACAO" = radio ] && echo rádio || echo cabo)" ;;
         *) echo "$NET_BACKEND" ;;
     esac
 }
@@ -191,11 +192,11 @@ estado() {
     fi
     if [ "$DOCKER_OK" = 1 ]; then
         local faltam=() img
-        for img in pade grid mosaik comm; do
+        for img in omnet comunicacao grid pade mosaik; do
             docker image inspect "opentes/$img:local" >/dev/null 2>&1 || faltam+=("$img")
         done
         if [ ${#faltam[@]} -eq 0 ]; then
-            printf '   %s Imagens construídas (pade, grid, mosaik, comm)\n' "$OK"
+            printf '   %s Imagens construídas (omnet, comunicacao, grid, pade, mosaik)\n' "$OK"
         else
             printf '   %s Faltam imagens: %s %s(menu b)%s\n' "$ALERTA" "${faltam[*]}" "$CINZA" "$NORMAL"
         fi
@@ -412,7 +413,7 @@ escolher_rede() {
     printf '\n %srede ›%s ' "$VERDE_CLARO" "$NORMAL"; read -r r || return
     case "$r" in
         1) escolher_rede_projeto ;;
-        2) NET_BACKEND=ideal; NET_TIME_SCALE=1.0 ;;
+        2) NET_BACKEND=ideal ;;
         3) NET_BACKEND=lossy; NET_TIME_SCALE=0.02
            perguntar "Perda por mensagem, em %" "$(awk "BEGIN{printf \"%g\", $NET_DROP_PROBABILITY*100}")"
            NET_DROP_PROBABILITY=$(awk "BEGIN{printf \"%g\", $RESPOSTA/100}") ;;
@@ -429,15 +430,15 @@ escolher_rede_projeto() {
     printf '\n %scanal ›%s ' "$VERDE_CLARO" "$NORMAL"; read -r r || return
     case "$r" in ''|*[!0-9]*) return ;; esac
     [ "$r" -ge 1 ] && [ "$r" -le "${#CANAIS[@]}" ] || return
-    NET_BACKEND=omnet; NET_TIME_SCALE=0.02; TSCC_CANAL="${CANAIS[$((r - 1))]}"
+    NET_BACKEND=omnet; TSCC_CANAL="${CANAIS[$((r - 1))]}"
     case "$TSCC_CANAL" in
-        Link_6TiSCH_TSCH) TISCH_MAC=tsch
-            nota "Cada fatia leva um quadro de 127 bytes a cada slotframe de 4,04 s. A tese"
-            nota "não informa o número; 2 é a calibração com os tempos dela. Menos fatias,"
-            nota "execução mais longa: com 2, cerca de 18 min; com 1, o dobro; com 20, 3 min."
-            perguntar "Fatias por enlace, de 1 a 20" "$TISCH_CELLS"
+        Link_6TiSCH_TSCH)
+            nota "Cada cell leva um quadro de 127 bytes a cada slotframe de 4,04 s. A tese"
+            nota "não informa o número, e 2 é a calibração com os tempos dela. Com 2 cells,"
+            nota "o ciclo 3 passa dos 300 s em todas as rodadas, e com 5 ou mais fica dentro."
+            perguntar "Cells por enlace, de 1 a 20" "$TISCH_CELLS"
             TISCH_CELLS=$(inteiro_em "$RESPOSTA" 1 20 "$TISCH_CELLS") ;;
-        Link_WiSUN_FAN) TISCH_MAC=wisun
+        Link_WiSUN_FAN)
             nota "50 kbps é o mesmo rádio da tese; taxas maiores encurtam o alcance"
             nota "(menos enlaces, mais saltos)."
             perguntar "Taxa em kbps: 50, 150 ou 300" "$(( TISCH_RATE_BPS / 1000 ))"
@@ -558,7 +559,7 @@ ajuda() {
 # --------------------------------------------------------------------------
 menu() {
     titulo "Executar"
-    item 1 "Co-simulação completa" "agentes, rede elétrica e operação · 1 a 40 min"
+    item 1 "Co-simulação completa" "agentes, rede elétrica e operação · ~3 min"
     item 2 "Negociação centralizada" "sem agentes, com liquidação · ~1 min"
     item 3 "Figuras" "a partir dos resultados · segundos"
     item 4 "Fluxo completo" "2, depois 1, depois 3"
@@ -572,7 +573,7 @@ menu() {
     item d "Documentação"
     titulo "Manutenção"
     item b "Construir as imagens" "docker compose build"
-    item x "Reiniciar o ambiente" "derruba contêineres presos"
+    item x "Reiniciar o ambiente" "encerra contêineres presos"
     item h "Atalhos de linha de comando"
     item q "Sair"
 }
