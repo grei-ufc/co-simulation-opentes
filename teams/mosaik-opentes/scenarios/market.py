@@ -37,6 +37,7 @@ Comparacao: com MARKET_NEGOTIATE=0 os agentes publicam a programacao PROPOSTA
 pelos prosumidores, sem negociacao, que e a linha de base.
 """
 
+import json
 import os
 import sys
 from pathlib import Path
@@ -92,12 +93,18 @@ sim_config = {
 def ligar_rede(world, pade_sim, com_sim):
     """Cada agente da rede a um no do simulador de comunicacao, nos dois sentidos."""
     rede = pade_sim.Rede()
+    cadastro = []
     for agente in rede.children:
         info = agente.extra_info
         no = com_sim.No(agente=info["agente"], no=info["no"])
         world.connect(agente, no, ("msg_out", "msg_in"))
         # A volta fecha o laco no mesmo instante.
         world.connect(no, agente, ("msg_out", "msg_in"), weak=True)
+        cadastro.append({"agente": info["agente"], "no_radio": str(info["no"])})
+    # O cadastro agente -> no de radio desta execucao, para a exportacao
+    # relacionar os agentes aos enlaces e as posicoes sem deduzir pelo nome.
+    (OUTPUT_DIR / "agentes_rede.json").write_text(
+        json.dumps(cadastro, indent=2, ensure_ascii=False), encoding="utf-8")
     return len(rede.children)
 
 
@@ -170,6 +177,8 @@ def create_scenario(world):
     for reg in (e for e in grid.children if e.type == "RegControl"):
         agent = pade_sim.Regulador(nome=reg.eid.split("-", 1)[1])
         world.connect(agent, reg, ("tap", "tap"))
+        # A derivacao que o OpenDSS aplicou, lida do proprio RegControl.
+        world.connect(reg, monitor, "tap")
         n_reg += 1
 
     for bus in buses:

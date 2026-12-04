@@ -46,30 +46,44 @@ definida, substitui o nome.
 
 ## A pasta de uma execução
 
-Cada pasta segue a divisão que o TSDQ usa na ARGOS, com um `LEIA-ME.md` que
-descreve a configuração da execução, o resultado e cada arquivo. O `run.sh`
-monta a pasta ao fim de `market`, `centralizado` e `figuras`, e
-`./run.sh exportar` a refaz a partir de `bruto/`.
+O `run.sh` monta a pasta de resultados ao fim de `market`, `centralizado` e
+`figuras` (e `./run.sh exportar` a refaz):
 
-| Pasta | Conteúdo | Comando |
-|---|---|---|
-| `LEIA-ME.md` | configuração, resultado, como abrir cada arquivo na ARGOS e a lista das figuras | todos |
-| `eletrico/` | `result_baseline.csv` e `result_negociado.csv` no formato da ARGOS (tensão por fase, potência de cada barra e porta e derivação dos reguladores a cada 15 min) e `topologia_<caso>.json`, vinculada ao CSV pelo SHA-256 | `market` |
-| `comunicacao/` | `results_comunicacao.csv` (página Comunicação da ARGOS), `msg_trace.csv` (uma linha por mensagem, com remetente, destino, tamanho, atraso e perda) e `tscc_links.csv` (os enlaces da rede simulada, com distância, RSSI e PER); só com a rede do projeto | `market` |
-| `mercado/` | `dlmp.csv`, `flexibility.csv`, `transactions.csv` e `market_series.csv`, com as colunas abaixo | `centralizado` |
-| `figuras/` | as figuras ([Gerar as figuras](../how-to-guides/generate-figures.md#os-arquivos)) | `figuras` |
-| `bruto/` | os arquivos como os simuladores gravam, que o `run.sh` usa para refazer as figuras e a exportação | `market` e `centralizado` |
+| Caminho | O que é |
+|---|---|
+| `output/<pasta>/` | os resultados, no contrato de entrada da ARGOS |
+| `output/compactados/<pasta>.zip` | a mesma pasta compactada, com uma única pasta externa, para enviar ao TSDQ ou abrir na página Mercado Transativo; só com `OPENTES_COMPACTAR=1`, o padrão (no console, "Compactar arquivos?") |
+| `output/.execucao/<pasta>/` | pasta escondida com os arquivos como os simuladores gravam, de onde partem `figuras` e `exportar` |
 
-Em `bruto/` ficam `result_<caso>.csv` com as colunas originais do Mosaik,
-`run.json` (configuração, histórico da negociação distribuída, registro de cada
-janela da operação, tempo de rede por ciclo e retransmissões), `figuras.npz` e
-`history.json` (a negociação centralizada, rodada a rodada), as cópias dos
-arquivos de `mercado/` e da comunicação, e `configuracao.env`, com as variáveis
-da execução. Pastas geradas antes desta organização, com tudo na raiz, passam
-para ela no próximo comando que as usar.
+A pasta de resultados contém:
 
-Fora das pastas de resultado, `output/console/` guarda a saída completa de cada
-execução feita pelo console.
+| Caminho | Conteúdo |
+|---|---|
+| `LEIA-ME.md` | configuração, resultado, como abrir cada arquivo na ARGOS e a lista das figuras |
+| `dicionario_de_dados.md`, `metadados.json` | o contrato do pacote: unidades, sinais, identidades, referência temporal, grandezas disponíveis e ausentes, significado dos cenários |
+| `eletrico/` | `result_<cenário>.csv` e `topologia_<cenário>.json` de `baseline` e `negociado`, vinculados pelo SHA-256 dos bytes finais do CSV |
+| `comunicacao/` | `results_comunicacao.csv` (com `Tempo` em segundos), `msg_trace.csv`, `tscc_links.csv` e, quando a execução registrou o cadastro dos agentes, `config.json`, `links.json` e `posicoes.json`; só com a rede do projeto |
+| `mercado/` | `market_series.csv`, `transactions.csv`, `dlmp.csv` e `flexibility.csv`, com as colunas abaixo |
+| `figuras/` | as figuras ([Gerar as figuras](../how-to-guides/generate-figures.md#os-arquivos)) |
+
+A exportação (`cli/exportar_tsdq.py`) não cria dado. As colunas do CSV elétrico
+usam o nome exato de cada elemento na topologia, e uma coluna sem elemento
+correspondente interrompe a exportação. Uma grandeza que o simulador não
+registrou, como a potência reativa ou as correntes, fica fora do pacote e é
+declarada como ausente no dicionário. O pacote só é gravado depois de passar na
+validação (estrutura, unicidade, SHA-256, referências da topologia, fases,
+reconciliação comercial e contadores da comunicação).
+
+Em `output/.execucao/<pasta>/` ficam `result_<cenário>.csv` com as colunas originais
+do Mosaik, `run.json`, `figuras.npz`, `history.json`, os arquivos do mercado e da
+comunicação, `agentes_rede.json` (o nó de rádio de cada agente) e
+`configuracao.env`, com as variáveis da execução. O `run.json`, o `figuras.npz`
+e o `history.json` só existem ali, e sem eles `figuras` e `exportar` não
+funcionam; os demais repetem, com as colunas originais, o que está na pasta de
+resultados. Ficam fora dela porque a ARGOS rejeita um `.zip` com os nomes que
+reconhece (como `result_negociado.csv`) fora de `mercado/` e `eletrico/`. Ao
+apagar uma execução, apague as duas pastas. Pastas geradas antes desta
+organização (com `output/bruto/`) passam para ela no próximo comando que as usar.
 
 ## Colunas
 

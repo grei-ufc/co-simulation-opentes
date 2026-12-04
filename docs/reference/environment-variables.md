@@ -10,6 +10,7 @@ console grava as que configura em `.opentes.env`.
 |---|---|---|
 | `CPLEX_HOME` | nenhum (obrigatória) | pasta `cplex` da instalação do CPLEX no host, montada nos contêineres |
 | `OPENTES_SAIDA` | tirado da configuração (`Co_simulacao_completa` no padrão) | pasta de resultados dentro de `output/` ([o nome da pasta](output-files.md#o-nome-da-pasta)) |
+| `OPENTES_COMPACTAR` | `1` | `1` grava também `output/compactados/<pasta>.zip` ao fim de cada comando; `0`, só a pasta. No console, "Compactar arquivos?" |
 | `MOSAIK_N_PASSOS` | `96` | passos de 15 min da co-simulação |
 
 ## Formulação do mercado

@@ -8,9 +8,11 @@
 #
 # Os resultados vao para output/<pasta>/, com o nome tirado da configuracao
 # (Co_simulacao_completa no caso padrao; ver _nome_saida) ou o de OPENTES_SAIDA.
-# Os simuladores gravam em <pasta>/bruto/, e cada comando termina organizando a
-# pasta no formato que o TSDQ le na ARGOS (eletrico/, comunicacao/, mercado/,
-# figuras/ e LEIA-ME.md; ver cli/exportar_tsdq.py).
+# Os simuladores gravam em output/.execucao/<pasta>/ (escondida), e cada
+# comando termina montando output/<pasta>/ no contrato de entrada da ARGOS
+# (eletrico/, comunicacao/, mercado/, figuras/, metadados e dicionario de
+# dados) e, com OPENTES_COMPACTAR=1 (padrao), output/compactados/<pasta>.zip
+# (ver cli/exportar_tsdq.py).
 
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"   # segue o link de ~/.local/bin/opentes
@@ -38,9 +40,9 @@ Comandos:
                   em mercado/. Rapido; e o que alimenta as figuras.
   figuras         As figuras de uma execucao, a partir das saidas dos dois
                   comandos acima, em <resultados>/figuras/.
-  exportar        Refaz eletrico/, comunicacao/, mercado/ e o LEIA-ME.md a
-                  partir de <resultados>/bruto/ (os tres comandos acima ja o
-                  fazem ao terminar).
+  exportar        Refaz <resultados>/ e, se compactar, o .zip em
+                  output/compactados/, a partir de output/.execucao/<pasta>/
+                  (os tres comandos acima ja o fazem ao terminar).
   caso            Regenera o caso IEEE 13 (gen_ieee13_market.py) e as duas
                   matrizes de sensibilidade. So depois de mudar o circuito,
                   as curvas de PV ou a alocacao de armazenamento.
@@ -53,6 +55,8 @@ Comandos:
 Variaveis mais usadas (todas em docker-compose.yaml):
   OPENTES_SAIDA         pasta dos resultados dentro de output/; sem ela, o nome
                         sai da configuracao (Co_simulacao_completa no padrao)
+  OPENTES_COMPACTAR     1 (padrao): grava tambem output/compactados/<pasta>.zip;
+                        0: so a pasta
   CPLEX_HOME            instalacao do CPLEX no host (obrigatoria)
   MARKET_FASE           1 (padrao): tensao e preco sombra por fase; 0: por barra
   MARKET_DISPOSITIVO    independente (padrao, quatro fios) ou equilibrado
@@ -165,8 +169,14 @@ _nome_saida() {
 
 SAIDA="${OPENTES_SAIDA:-$(_nome_saida)}"
 if [ "${1:-}" = "saida" ]; then echo "$SAIDA"; exit 0; fi
-# O que os simuladores gravam fica em bruto/; o resto da pasta sai dele.
-BRUTO="/app/output/$SAIDA/bruto"
+case "$SAIDA" in
+    compactados|console) echo "!! '$SAIDA' e reservado em output/; escolha outro OPENTES_SAIDA" >&2; exit 1 ;;
+esac
+# O que os simuladores gravam fica em output/.execucao/<pasta>/, fora da pasta
+# de resultados, porque a ARGOS rejeita os nomes que reconhece fora do lugar. Os
+# comandos figuras e exportar partem desses arquivos (o run.json e o figuras.npz
+# so existem ali).
+BRUTO="/app/output/.execucao/$SAIDA"
 export MOSAIK_OUTPUT_DIR="$BRUTO"
 # A rede padrao e a do projeto: o OMNeT++ do TSCC, alcancado pelo simulador de
 # comunicacao no laco do Mosaik. `ideal` e `lossy` ficam para testes rapidos.
@@ -232,7 +242,7 @@ _passada() {
     export RESULT_TAG="$tag" MARKET_NEGOTIATE="$negocia"
     if [ "$NET_BACKEND" = "omnet" ]; then
         export NET_TRACE="$BRUTO/msg_trace.csv"
-        export TSCC_LINKS_CSV="/output/$SAIDA/bruto/tscc_links.csv"
+        export TSCC_LINKS_CSV="/output/.execucao/$SAIDA/tscc_links.csv"
         # O OMNeT++ primeiro: o simulador de comunicacao o consulta assim que o
         # Mosaik monta o cenario. A primeira vez compila e leva minutos.
         docker compose up -d omnet
@@ -279,7 +289,7 @@ cmd_figuras() {
     # A figura de PER usa o levantamento da rede que a execucao
     # simulou, quando existe; senao, o tisch_links.csv do caso.
     local enlaces=()
-    [ -f "output/$SAIDA/bruto/tscc_links.csv" ] && enlaces=(--links "$BRUTO/tscc_links.csv")
+    [ -f "output/.execucao/$SAIDA/tscc_links.csv" ] && enlaces=(--links "$BRUTO/tscc_links.csv")
     # O caso fica fora de /app, que e a pasta do cenario montada do host.
     docker compose run --rm --no-deps -v "$PWD/teams/tteso-market-opentes:/market:ro" \
         -v "$PWD/$CASO:/caso:ro" \
@@ -293,7 +303,7 @@ cmd_figuras() {
 
 # A configuracao da execucao, que o LEIA-ME.md descreve. $1 = 1 para sobrescrever.
 _grava_config() {
-    local arq="output/$SAIDA/bruto/configuracao.env" par k
+    local arq="output/.execucao/$SAIDA/configuracao.env" par k
     [ "$1" = 1 ] || [ ! -f "$arq" ] || return 0
     {
         echo "# Configuracao com que esta pasta foi gerada (run.sh)."
@@ -313,23 +323,41 @@ _grava_config() {
     } > "$arq"
 }
 
-# Pastas de versoes anteriores, com tudo na raiz: os arquivos brutos vao para bruto/.
+# Pastas de versoes anteriores: os arquivos da execucao em output/bruto/<pasta>/,
+# em <pasta>/bruto/ ou soltos na raiz vao para output/.execucao/<pasta>/.
 _migra_bruto() {
-    local d="output/$SAIDA" f
+    local d="output/$SAIDA" b="output/.execucao/$SAIDA" f v
+    for v in "output/bruto/$SAIDA" "$d/bruto"; do
+        if [ -d "$v" ]; then
+            find "$v" -maxdepth 1 -type f -exec mv -t "$b" {} +
+            rmdir "$v"
+        fi
+    done
+    rmdir output/bruto 2>/dev/null || true
     for f in result_baseline.csv result_negociado.csv run.json msg_trace.csv tscc_links.csv \
-             figuras.npz history.json dlmp.csv flexibility.csv transactions.csv market_series.csv; do
-        [ -f "$d/$f" ] && mv "$d/$f" "$d/bruto/$f"
+             figuras.npz history.json; do
+        [ -f "$d/$f" ] && mv "$d/$f" "$b/$f"
     done
     return 0
 }
 
-# Organiza a pasta no formato do TSDQ, a partir de bruto/ (cli/exportar_tsdq.py).
+# Monta output/<pasta>/ no contrato da ARGOS a partir de output/.execucao/<pasta>/
+# e, com OPENTES_COMPACTAR=1 (padrao), output/compactados/<pasta>.zip
+# (cli/exportar_tsdq.py).
 _exportar() {
+    local zip=()
     _grava_config 0
-    echo ">> organizando output/$SAIDA/ (eletrico/, comunicacao/, mercado/, LEIA-ME.md)"
+    if [ "${OPENTES_COMPACTAR:-1}" != "0" ]; then
+        zip=(--compactar /app/output/compactados)
+        echo ">> exportando output/$SAIDA/ e output/compactados/$SAIDA.zip"
+    else
+        echo ">> exportando output/$SAIDA/ (sem compactar)"
+    fi
     docker compose run --rm --no-deps -v "$PWD/cli:/cli:ro" -v "$PWD/output:/app/output" \
         -e OPENTES_DATA="$(date +%d/%m/%Y)" grid \
-        python /cli/exportar_tsdq.py "/app/output/$SAIDA" 2>&1 | grep -v -E "DSS:|^Waiting|Job done|^>>"
+        python /cli/exportar_tsdq.py "/app/output/$SAIDA" "$BRUTO" \
+        --caso /app/data/13Bus "${zip[@]}" 2>&1 \
+        | grep -v -E "DSS:|^Waiting|Job done|^>>|Container .*(Creat|Start)"
 }
 
 cmd_exportar() {
@@ -408,7 +436,7 @@ case "$COMMAND" in
 esac
 
 _exige_submodulos
-mkdir -p "output/$SAIDA/bruto"
+mkdir -p "output/$SAIDA" "output/.execucao/$SAIDA"
 _migra_bruto
 case "$COMMAND" in market|centralizado) _grava_config 1 ;; esac
 _cleanup

@@ -52,6 +52,7 @@ A tecla `c` abre a configuração:
 | Tolerância | `ε_rel` do critério relativo ou `ε` do absoluto |
 | Cenários do prosumidor | 1 (determinístico) ou 3 |
 | Caminho do CPLEX | a pasta que contém `bin/` |
+| Compactar arquivos? | Sim (padrão) grava também `output/compactados/<pasta>.zip` ao fim de cada comando; Não deixa só a pasta |
 
 `p` restaura os padrões. Cada item corresponde a uma variável de ambiente
 ([Variáveis de ambiente](../reference/environment-variables.md)).

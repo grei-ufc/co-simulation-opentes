@@ -23,7 +23,7 @@ explicitamente.
 | `market` | co-simulação completa, em duas passadas sobre a mesma demanda realizada: `baseline` (programação dos prosumidores, sem mecanismo) e `negociado` (negociação multiagente e fase de operação) | `eletrico/` e, com a rede do projeto, `comunicacao/` | ~3 min com a rede do projeto; ~1 min com `NET_BACKEND=ideal` |
 | `centralizado` | a mesma negociação, sem agentes nem mosaik, mais a liquidação | `mercado/` | ~1 min |
 | `figuras` | as figuras a partir das saídas dos dois comandos acima | `figuras/` | segundos |
-| `exportar` | refaz `eletrico/`, `comunicacao/`, `mercado/` e o `LEIA-ME.md` a partir de `bruto/`, o que os três comandos acima já fazem ao terminar | as mesmas pastas | segundos |
+| `exportar` | refaz `output/<pasta>/` e, com `OPENTES_COMPACTAR=1` (padrão), `output/compactados/<pasta>.zip` a partir de `output/.execucao/<pasta>/`, o que os três comandos acima já fazem ao terminar | `output/<pasta>/`, `output/compactados/` | segundos |
 | `caso` | regenera o caso IEEE 13 e as duas matrizes de sensibilidade | `teams/tsre-der-opentes/data/13Bus/` | ~1 min |
 
 `market` e `centralizado` exigem o `CPLEX_HOME` e geram a matriz de

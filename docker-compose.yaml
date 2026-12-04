@@ -148,7 +148,7 @@ services:
       - MARKET_CIRCUIT=/grid-data/13Bus/Master.dss
       # Onde o agente de mercado grava o `run.json` (historico da negociacao e da
       # operacao). O run.sh aponta para a mesma pasta dos resultados eletricos.
-      - MARKET_RUN_DIR=${MARKET_RUN_DIR:-/app/output/Co_simulacao_completa/bruto}
+      - MARKET_RUN_DIR=${MARKET_RUN_DIR:-/app/output/.execucao/Co_simulacao_completa}
       # Analise por fase (padrao): o DSO vigia a tensao de cada fase e o preco
       # sombra e por (barra, fase). 0 e a analise por barra, com a media das
       # fases, para comparacao. Ver docs/explanation/market-model.md.
@@ -233,7 +233,7 @@ services:
       - grid
       - collector
     environment:
-      - MOSAIK_OUTPUT_DIR=${MOSAIK_OUTPUT_DIR:-/app/output/Co_simulacao_completa/bruto}
+      - MOSAIK_OUTPUT_DIR=${MOSAIK_OUTPUT_DIR:-/app/output/.execucao/Co_simulacao_completa}
       - MOSAIK_N_PASSOS=${MOSAIK_N_PASSOS:-96}
       - MOSAIK_STEP_SIZE=900
       - RESULT_TAG=${RESULT_TAG:-negociado}

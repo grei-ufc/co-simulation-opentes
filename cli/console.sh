@@ -44,7 +44,7 @@ pausa() { printf '\n %sEnter para voltar ao menu%s ' "$CINZA" "$NORMAL"; read -r
 CHAVES=(MARKET_FASE MARKET_DISPOSITIVO MARKET_REGULADOR NET_BACKEND NET_TIME_SCALE
         NET_DROP_PROBABILITY TISCH_CELLS TISCH_RATE_BPS MARKET_CRITERIO
         MARKET_EPS_REL MARKET_EPS MARKET_SCENARIOS CPLEX_HOME
-        TSCC_CANAL TSCC_TOPOLOGIA TSCC_SUBESTACAO)
+        TSCC_CANAL TSCC_TOPOLOGIA TSCC_SUBESTACAO OPENTES_COMPACTAR)
 
 # Canais da rede do projeto (Profiles.ned do TSCC): identificador, nome no menu
 # e descricao. Os dois primeiros sao o modelo da tese; os demais tem taxa fixa e
@@ -70,6 +70,8 @@ padroes() {
     TISCH_CELLS=2; TISCH_RATE_BPS=50000
     MARKET_CRITERIO=relativo; MARKET_EPS_REL=1e-3; MARKET_EPS=1e-3
     MARKET_SCENARIOS=1
+    # Grava tambem output/compactados/<pasta>.zip ao fim de cada comando.
+    OPENTES_COMPACTAR=1
     CPLEX_HOME="${CPLEX_HOME:-}"
     if [ -z "$CPLEX_HOME" ]; then
         local c
@@ -119,6 +121,7 @@ saida() {
     )
 }
 
+desc_compactar() { [ "$OPENTES_COMPACTAR" = 0 ] && echo "Não" || echo "Sim (output/compactados/)"; }
 desc_formulacao() { [ "$MARKET_FASE" = "1" ] && echo "por fase" || echo "por barra"; }
 desc_inversor() {
     [ "$MARKET_FASE" = "0" ] && { echo "carga equilibrada por barra"; return; }
@@ -217,6 +220,7 @@ configuracao_resumo() {
     campo "Critério de parada" "$(desc_criterio)"
     campo "Cenários" "$([ "$MARKET_SCENARIOS" = 1 ] && echo "1, determinístico" || echo "$MARKET_SCENARIOS por incerteza (9 combinados)")"
     campo "Resultados em" "${CIANO}output/$(saida)/$NORMAL"
+    campo "Compactar arquivos?" "$(desc_compactar)"
 }
 
 # Resumo dos resultados de uma pasta; usa o python3 do host so com a biblioteca padrao.
@@ -229,9 +233,12 @@ import csv, json, re, sys
 from pathlib import Path
 p, cor, normal, cinza = Path(sys.argv[1]), *sys.argv[2:5]
 fig = p / "figuras"
-# Os arquivos brutos ficam em bruto/; pastas antigas os tinham na raiz.
-if (p / "bruto").is_dir():
-    p = p / "bruto"
+# Os arquivos da execucao ficam em output/.execucao/<pasta>/; versoes anteriores
+# os tinham em output/bruto/<pasta>/ ou dentro da pasta.
+for b in (p.parent / ".execucao" / p.name, p.parent / "bruto" / p.name, p / "bruto"):
+    if b.is_dir():
+        p = b
+        break
 def mostra(rotulo, valor): print(f"   {rotulo:<22} {valor}")
 run = p / "run.json"
 if run.exists():
@@ -462,6 +469,7 @@ configurar() {
         item 6 "Tolerância" "$([ "$MARKET_CRITERIO" = relativo ] && echo "ε_rel = $MARKET_EPS_REL" || echo "ε = $MARKET_EPS")"
         item 7 "Cenários do prosumidor" "$MARKET_SCENARIOS"
         item 8 "Caminho do CPLEX" "${CPLEX_HOME:-não definido}"
+        item 9 "Compactar arquivos?" "$(desc_compactar)"
         item p "Restaurar os padrões"
         item v "Voltar"
         printf '\n %sAs escolhas ficam salvas em .opentes.env%s\n' "$CINZA" "$NORMAL"
@@ -481,6 +489,7 @@ configurar() {
                fi ;;
             7) [ "$MARKET_SCENARIOS" = 1 ] && MARKET_SCENARIOS=3 || MARKET_SCENARIOS=1 ;;
             8) perguntar "Pasta cplex (a que contém bin/)" "${CPLEX_HOME:-}"; CPLEX_HOME="${RESPOSTA/#\~/$HOME}" ;;
+            9) [ "$OPENTES_COMPACTAR" = 0 ] && OPENTES_COMPACTAR=1 || OPENTES_COMPACTAR=0 ;;
             p|P) local c=$CPLEX_HOME; padroes; CPLEX_HOME=$c ;;
             v|V|q|Q|"") return ;;
         esac
