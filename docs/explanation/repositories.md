@@ -62,7 +62,8 @@ aceita, em CSV com a primeira coluna de tempo e as colunas nomeadas
 A topologia JSON vinculada ao CSV pelo hash SHA-256 (campo `results_sha256`)
 está descrita em
 [docs/entrada_topologia.md](https://github.com/grei-ufc/tsdq-dataview-opentes/blob/main/docs/entrada_topologia.md)
-do TSDQ e ainda não é exportada pelo `run.sh`.
+do TSDQ, e o `run.sh` a grava em `eletrico/` ao fim de cada comando
+([Arquivos de saída](../reference/output-files.md#a-pasta-de-uma-execucao)).
 
 ## O que é do `co-simulation-opentes`
 

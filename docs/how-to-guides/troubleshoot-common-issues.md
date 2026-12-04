@@ -65,7 +65,9 @@ configuração antes de `figuras`
 
 ## Resultados de configurações diferentes misturados
 
-Pela linha de comando, sem `OPENTES_SAIDA`, toda execução por fase grava em
-`output/market/`. O `run.json` registra a configuração com que foi gerado
-(`config`), o que permite conferir de onde veio cada arquivo. Pelo console, cada
-configuração já tem a sua pasta.
+Cada configuração grava numa pasta própria, com o nome tirado das variáveis
+([o nome da pasta](../reference/output-files.md#o-nome-da-pasta)). A mistura só
+acontece quando a mesma `OPENTES_SAIDA` é usada para configurações diferentes, ou
+com uma variável que não entra no nome, como `MARKET_ROUND_TIMEOUT`, que não
+altera o resultado. O `run.json` registra a configuração com que foi gerado
+(`config`), o que permite conferir de onde veio cada arquivo.

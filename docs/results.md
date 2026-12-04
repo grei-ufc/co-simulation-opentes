@@ -191,7 +191,7 @@ co-simulação com a 6TiSCH padrão leva 3 min, e com o Wi-SUN a 50 kbps, 2,5 mi
 
 ## Onde ficam os arquivos
 
-Cada execução grava em `output/market/` (por fase) ou `output/market_por_no/`
-(por barra). A lista do que cada arquivo contém está em
+Cada execução grava numa pasta própria de `output/`, que no caso padrão é
+`output/Co_simulacao_completa/` ([o nome da pasta](reference/output-files.md#o-nome-da-pasta)). A lista do que cada arquivo contém está em
 [Arquivos de saída](reference/output-files.md), e as figuras em `figuras/`,
 dentro da mesma pasta.

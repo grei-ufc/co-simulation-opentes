@@ -47,7 +47,7 @@ e `solar_station/PS_00N.csv`.
 | `tisch_links.csv` | cada par de agentes no levantamento de rádio da rede 6TiSCH da tese, com distância, RSSI, PER e se o par forma enlace (`adjacent`) |
 
 A rede do TSCC grava o levantamento de cada execução em
-`output/<pasta>/tscc_links.csv`, no mesmo formato. O `tisch_links.csv` do caso
+`output/<pasta>/comunicacao/tscc_links.csv`, no mesmo formato. O `tisch_links.csv` do caso
 serve para repetir essa topologia (`TSCC_ENLACES=/grid-data/13Bus/tisch_links.csv`)
 e para a figura de PER quando a execução não tem levantamento próprio.
 

@@ -56,7 +56,7 @@ real de cada linha). Antes de compilar, o contêiner `omnet` monta a rede com
 | `TSCC_SUBESTACAO` | `radio` | com `radio`, concentrador, DSO e mercado também se comunicam pelo rádio, como na tese; com `cabo`, os três ficam ligados por cabo na subestação |
 | `TSCC_ENLACES` | vazio | um `tisch_links.csv` a repetir; vazio, o levantamento de rádio é sorteado com `TSCC_SEMENTE` |
 
-O levantamento dos enlaces simulados vai para `output/<pasta>/tscc_links.csv`,
+O levantamento dos enlaces simulados vai para `output/<pasta>/comunicacao/tscc_links.csv`,
 e o `./run.sh figuras` o usa na figura do PER por distância.
 
 ## Os canais

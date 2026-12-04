@@ -62,20 +62,14 @@ sessão.
 ## Uma pasta por configuração
 
 Cada configuração grava numa pasta própria de `output/`, para que uma execução
-não apague a outra. O nome é montado com as partes abaixo.
-
-| Parte | Quando |
-|---|---|
-| `market` | análise por fase |
-| `market_por_no` | análise por barra |
-| `_equilibrado` | inversor de três fios |
-| `_6tisch`, `_wisun`, `_rfmesh`, `_plc`, `_4g`, `_5g`, `_cabo` | o canal da rede do projeto, com `_c5`, `_c20`... quando o 6TiSCH não usa 2 *cells* e `_50k`, `_150k`... com a taxa do Wi-SUN FAN |
-| `_estrela`, `_cabo` | topologia em estrela e subestação por cabo, quando não são as padrão |
-| `_perda` | canal com perda |
-
-Sem `_6tisch`... no nome, a execução foi com a entrega ideal. Por exemplo, por
-fase com Wi-SUN FAN a 50 kbps grava em `output/market_wisun_50k/`.
-Fora do console, a variável `OPENTES_SAIDA` escolhe a pasta.
+não apague a outra, e a tela de abertura mostra qual é. O padrão grava em
+`output/Co_simulacao_completa/`; com a entrega ideal, a base passa a
+`Simulacao_ideal`, e com o canal com perda, a `Simulacao_com_perda`. Cada escolha
+fora do padrão acrescenta um sufixo: o Wi-SUN FAN a 50 kbps grava em
+`output/Co_simulacao_completa_wisun50k/`, e 5 *cells* no 6TiSCH, em
+`output/Co_simulacao_completa_5cells/`. A regra completa está em
+[Arquivos de saída](../reference/output-files.md#o-nome-da-pasta), e o nome é o
+mesmo de uma execução pela linha de comando com as mesmas variáveis.
 
 ## Um estudo pelo console
 
@@ -83,4 +77,4 @@ Fora do console, a variável `OPENTES_SAIDA` escolhe a pasta.
    (6TiSCH com TSCH), mantenha 2 *cells*, malha e rádio, e volte com `v`.
 2. `4` (Fluxo completo). Com a rede no laço do Mosaik, o fluxo leva cerca de
    4 minutos, 3 deles na co-simulação.
-3. `s` para o resumo e `f` para as figuras, em `output/market_6tisch/figuras/`.
+3. `s` para o resumo e `f` para as figuras, em `output/Co_simulacao_completa/figuras/`.

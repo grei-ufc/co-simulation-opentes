@@ -39,9 +39,10 @@ de 15 minutos seguintes, o DSO verifica e corrige o desvio da demanda
 realizada.
 
 Leva cerca de 3 minutos com a rede do projeto, ou cerca de um minuto com
-`NET_BACKEND=ideal ./run.sh market`, sem rede. Ao fim, `output/market/` tem
-`result_baseline.csv`, `result_negociado.csv`, `run.json` e, com a rede,
-`msg_trace.csv`.
+`NET_BACKEND=ideal ./run.sh market`, sem rede, que grava em `output/Simulacao_ideal/`.
+Ao fim, `output/Co_simulacao_completa/` tem um `LEIA-ME.md`, as tensões e
+potências em `eletrico/` e, com a rede, o traço das mensagens em `comunicacao/`
+([Arquivos de saída](../reference/output-files.md#a-pasta-de-uma-execucao)).
 
 ## 3. As figuras
 
@@ -49,7 +50,7 @@ Leva cerca de 3 minutos com a rede do projeto, ou cerca de um minuto com
 ./run.sh figuras
 ```
 
-As figuras ficam em `output/market/figuras/`, e a primeira a abrir é a
+As figuras ficam em `output/Co_simulacao_completa/figuras/`, e a primeira a abrir é a
 `tensao_operacao.png`, com a tensão de cada fase de cada barra ao longo do dia na
 co-simulação. Na análise por fase, só 9 leituras passam de 1,03 pu, e nenhuma
 passa de 1,031 pu.

@@ -49,7 +49,7 @@ flowchart LR
 
 | Para entender... | Comece por | E leia |
 |---|---|---|
-| o que é medido e o que deu | [Resultados](https://grei-ufc.github.io/co-simulation-opentes/results/) | `output/market/` depois de rodar |
+| o que é medido e o que deu | [Resultados](https://grei-ufc.github.io/co-simulation-opentes/results/) | `output/Co_simulacao_completa/` depois de rodar |
 | como os simuladores são ligados | [Arquitetura](https://grei-ufc.github.io/co-simulation-opentes/explanation/architecture/) | `teams/mosaik-opentes/scenarios/market.py` |
 | como a IEEE 13 vira um caso de mercado | [O caso IEEE 13](https://grei-ufc.github.io/co-simulation-opentes/explanation/ieee13-case/) | `teams/tsre-der-opentes/src/simulators/gen_ieee13_market.py` |
 | a formulação: os três modelos e o preço sombra | [O modelo de mercado](https://grei-ufc.github.io/co-simulation-opentes/explanation/market-model/) | `teams/tteso-market-opentes/market_opentes/optimization.py`, `dual.py` |
@@ -90,7 +90,7 @@ Os mesmos comandos funcionam direto, para scripts:
 export CPLEX_HOME=$HOME/IBM/CPLEX_Studio2211/cplex
 ./run.sh centralizado     # a negociação sem agentes, mais a liquidação (~1 min)
 ./run.sh market           # a co-simulação completa, com a rede (~3 min)
-./run.sh figuras          # as figuras, em output/market/figuras/
+./run.sh figuras          # as figuras, em output/Co_simulacao_completa/figuras/
 ./run.sh submodulos       # o commit de cada time em uso e as branches integration-*
 ```
 

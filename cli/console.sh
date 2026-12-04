@@ -46,15 +46,14 @@ CHAVES=(MARKET_FASE MARKET_DISPOSITIVO MARKET_REGULADOR NET_BACKEND NET_TIME_SCA
         MARKET_EPS_REL MARKET_EPS MARKET_SCENARIOS CPLEX_HOME
         TSCC_CANAL TSCC_TOPOLOGIA TSCC_SUBESTACAO)
 
-# Canais da rede do projeto (Profiles.ned do TSCC): identificador, nome no menu,
-# descricao e sufixo da pasta de resultados. Os dois primeiros sao o modelo da
-# tese; os demais tem taxa fixa e perda pela distancia.
+# Canais da rede do projeto (Profiles.ned do TSCC): identificador, nome no menu
+# e descricao. Os dois primeiros sao o modelo da tese; os demais tem taxa fixa e
+# perda pela distancia.
 CANAIS=(Link_6TiSCH_TSCH Link_WiSUN_FAN RFMesh PLC Link_4G Link_5G Link_Wired)
 CANAIS_NOME=("6TiSCH com TSCH" "Wi-SUN FAN" "RF Mesh" "PLC" "4G" "5G" "Cabo")
 CANAIS_DESC=("cells reservadas por enlace, o modelo da tese" "acesso por disputa (CSMA/CA), 50 a 300 kbps"
              "150 kbps, perda pela distância" "100 kbps, perda pela distância"
              "50 Mbps" "500 Mbps" "1 Gbps")
-CANAIS_PASTA=(6tisch wisun rfmesh plc 4g 5g cabo)
 
 canal_indice() {   # $1 = identificador; devolve o indice em CANAIS (0 se desconhecido)
     local i
@@ -110,20 +109,14 @@ exportar() {
     OPENTES_SAIDA="$(saida)"
 }
 
-# Uma pasta de resultados por configuracao, para uma execucao nao apagar a outra.
+# Uma pasta de resultados por configuracao, para uma execucao nao apagar a
+# outra. O nome vem do run.sh (_nome_saida), o mesmo de uma execucao direta.
 saida() {
-    local s=market
-    [ "$MARKET_FASE" = "0" ] && s=market_por_no
-    [ "$MARKET_FASE" = "1" ] && [ "$MARKET_DISPOSITIVO" = "equilibrado" ] && s="${s}_equilibrado"
-    if [ "$NET_BACKEND" = "omnet" ]; then
-        s="${s}_${CANAIS_PASTA[$(canal_indice "$TSCC_CANAL")]}"
-        [ "$TSCC_CANAL" = "Link_6TiSCH_TSCH" ] && [ "$TISCH_CELLS" != "2" ] && s="${s}_c${TISCH_CELLS}"
-        [ "$TSCC_CANAL" = "Link_WiSUN_FAN" ] && s="${s}_$(( TISCH_RATE_BPS / 1000 ))k"
-        [ "$TSCC_TOPOLOGIA" = "estrela" ] && s="${s}_estrela"
-        [ "$TSCC_SUBESTACAO" = "cabo" ] && s="${s}_cabo"
-    fi
-    [ "$NET_BACKEND" = "lossy" ] && s="${s}_perda"
-    echo "$s"
+    (
+        unset OPENTES_SAIDA
+        for k in "${CHAVES[@]}"; do export "${k?}"; done
+        bash "$RAIZ/run.sh" saida
+    )
 }
 
 desc_formulacao() { [ "$MARKET_FASE" = "1" ] && echo "por fase" || echo "por barra"; }
@@ -235,6 +228,10 @@ resumo_resultados() {
 import csv, json, re, sys
 from pathlib import Path
 p, cor, normal, cinza = Path(sys.argv[1]), *sys.argv[2:5]
+fig = p / "figuras"
+# Os arquivos brutos ficam em bruto/; pastas antigas os tinham na raiz.
+if (p / "bruto").is_dir():
+    p = p / "bruto"
 def mostra(rotulo, valor): print(f"   {rotulo:<22} {valor}")
 run = p / "run.json"
 if run.exists():
@@ -277,7 +274,6 @@ if res.exists():
         vmin, vmax = min(vmin, min(col)), max(vmax, max(col))
     mostra("Tensão por fase", f"{cor}{alto}{normal} acima de 1,03 pu · {cor}{baixo}{normal} abaixo de 0,97 pu")
     mostra("Faixa A da ANSI", f"{cor}{fora}{normal} de {n} leituras fora · de {vmin:.4f} a {vmax:.4f} pu")
-fig = p / "figuras"
 if fig.exists():
     mostra("Figuras", f"{len(list(fig.glob('*.png')))} em {fig}/")
 PY

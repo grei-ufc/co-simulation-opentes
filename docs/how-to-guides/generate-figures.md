@@ -26,8 +26,8 @@ Por isso o fluxo completo é `centralizado`, `market` e `figuras`, nessa ordem.
 ## De outra pasta
 
 ```bash
-OPENTES_SAIDA=market_omnet ./run.sh figuras
-MARKET_FASE=0 ./run.sh figuras          # output/market_por_no/
+MARKET_FASE=0 ./run.sh figuras                 # output/Co_simulacao_completa_por_barra/
+OPENTES_SAIDA=Simulacao_ideal ./run.sh figuras  # uma pasta qualquer de output/
 ```
 
 ## Os arquivos

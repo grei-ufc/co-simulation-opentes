@@ -6,9 +6,11 @@
 #   ./run.sh --help        lista os comandos
 #   ./run.sh market        co-simulacao completa (o comando do dia a dia)
 #
-# Os resultados vao para output/market/ (analise por fase, o padrao), para
-# output/market_por_no/ (MARKET_FASE=0, analise por barra, para comparacao) ou
-# para a pasta de OPENTES_SAIDA.
+# Os resultados vao para output/<pasta>/, com o nome tirado da configuracao
+# (Co_simulacao_completa no caso padrao; ver _nome_saida) ou o de OPENTES_SAIDA.
+# Os simuladores gravam em <pasta>/bruto/, e cada comando termina organizando a
+# pasta no formato que o TSDQ le na ARGOS (eletrico/, comunicacao/, mercado/,
+# figuras/ e LEIA-ME.md; ver cli/exportar_tsdq.py).
 
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"   # segue o link de ~/.local/bin/opentes
@@ -30,24 +32,27 @@ Comandos:
   market          Co-simulacao completa, em duas passadas sobre a mesma demanda
                   realizada: 'baseline' (programacao dos prosumidores, sem
                   mecanismo) e 'negociado' (negociacao multiagente e fase de
-                  operacao). Grava result_baseline.csv, result_negociado.csv,
-                  run.json e, com a rede do projeto, msg_trace.csv e
-                  tscc_links.csv.
-  centralizado    A mesma negociacao, sem agentes nem Mosaik, mais a liquidacao:
-                  figuras.npz, dlmp.csv, flexibility.csv, transactions.csv e
-                  market_series.csv. Rapido; e o que alimenta as figuras.
+                  operacao). Grava eletrico/ e, com a rede do projeto,
+                  comunicacao/.
+  centralizado    A mesma negociacao, sem agentes nem Mosaik, mais a liquidacao,
+                  em mercado/. Rapido; e o que alimenta as figuras.
   figuras         As figuras de uma execucao, a partir das saidas dos dois
                   comandos acima, em <resultados>/figuras/.
+  exportar        Refaz eletrico/, comunicacao/, mercado/ e o LEIA-ME.md a
+                  partir de <resultados>/bruto/ (os tres comandos acima ja o
+                  fazem ao terminar).
   caso            Regenera o caso IEEE 13 (gen_ieee13_market.py) e as duas
                   matrizes de sensibilidade. So depois de mudar o circuito,
                   as curvas de PV ou a alocacao de armazenamento.
+  saida           Mostra o nome da pasta de resultados da configuracao atual.
   submodulos      O codigo de cada time em teams/ (git submodule): o commit
                   fixado e se a branch integration-<time> ja existe.
                   'submodulos atualizar' leva cada um a ponta da sua
                   branch integration-<time>; sem a branch, fica no commit fixado.
 
 Variaveis mais usadas (todas em docker-compose.yaml):
-  OPENTES_SAIDA         pasta dos resultados dentro de output/
+  OPENTES_SAIDA         pasta dos resultados dentro de output/; sem ela, o nome
+                        sai da configuracao (Co_simulacao_completa no padrao)
   CPLEX_HOME            instalacao do CPLEX no host (obrigatoria)
   MARKET_FASE           1 (padrao): tensao e preco sombra por fase; 0: por barra
   MARKET_DISPOSITIVO    independente (padrao, quatro fios) ou equilibrado
@@ -69,10 +74,14 @@ Variaveis mais usadas (todas em docker-compose.yaml):
 Exemplos:
   export CPLEX_HOME=$HOME/IBM/CPLEX_Studio2211/cplex
   opentes centralizado && opentes market && opentes figuras
-  MARKET_FASE=0 opentes market
-  NET_BACKEND=ideal opentes market          (rapido, sem rede)
-  TSCC_CANAL=Link_WiSUN_FAN OPENTES_SAIDA=market_wisun_50k opentes market
-  TSCC_CANAL=PLC TSCC_TOPOLOGIA=estrela OPENTES_SAIDA=market_plc opentes market
+  MARKET_FASE=0 opentes market              -> Co_simulacao_completa_por_barra
+  TISCH_CELLS=5 opentes market              -> Co_simulacao_completa_5cells
+  TSCC_CANAL=Link_WiSUN_FAN opentes market  -> Co_simulacao_completa_wisun50k
+  TSCC_CANAL=PLC TSCC_TOPOLOGIA=estrela opentes market
+                                            -> Co_simulacao_completa_plc_estrela
+  NET_BACKEND=ideal opentes market          -> Simulacao_ideal (rapido, sem rede)
+  NET_BACKEND=lossy NET_DROP_PROBABILITY=0.05 opentes market
+                                            -> Simulacao_com_perda_5pct
 EOF
 }
 
@@ -85,17 +94,85 @@ if [ "${1:-}" = "console" ]; then
 fi
 
 # --- pasta de resultados ----------------------------------------------------
-# OPENTES_SAIDA escolhe outra pasta dentro de output/ (o console usa uma pasta
-# por configuracao, para uma execucao nao apagar a outra).
-if [ -n "${OPENTES_SAIDA:-}" ]; then SAIDA="$OPENTES_SAIDA"
-elif [ "${MARKET_FASE:-1}" = "1" ]; then SAIDA=market; else SAIDA=market_por_no; fi
-export MOSAIK_OUTPUT_DIR="/app/output/$SAIDA"
+# Uma pasta por configuracao, para uma execucao nao apagar a outra. A base do
+# nome diz a rede entre os agentes:
+#   Co_simulacao_completa  o OMNeT++ do TSCC no laco do Mosaik (a rede do projeto)
+#   Simulacao_ideal        entrega imediata, sem simulador de rede
+#   Simulacao_com_perda    perda sorteada, com a probabilidade no nome
+# e cada variavel fora do padrao acrescenta um sufixo, sempre na mesma ordem. O
+# padrao nao leva sufixo: por fase, quatro fios, derivacoes pela previsao,
+# criterio relativo com 1e-3, um cenario por prosumidor e, na rede do projeto,
+# 6TiSCH com TSCH, 2 cells, malha e subestacao pelo radio. OPENTES_SAIDA, quando
+# definida, substitui o nome.
+_difere() { awk -v a="$1" -v b="$2" 'BEGIN { exit !((a + 0) != (b + 0)) }'; }
+
+_nome_saida() {
+    local s c
+    local -a canais
+    case "${NET_BACKEND:-omnet}" in
+        ideal) s=Simulacao_ideal ;;
+        lossy) s="Simulacao_com_perda_$(awk -v p="${NET_DROP_PROBABILITY:-0}" \
+                   'BEGIN { printf "%g", p * 100 }')pct" ;;
+        *)     s=Co_simulacao_completa ;;
+    esac
+    # Mercado
+    if [ "${MARKET_FASE:-1}" = "0" ]; then s+=_por_barra
+    elif [ "${MARKET_DISPOSITIVO:-independente}" = "equilibrado" ]; then s+=_3fios; fi
+    [ "${MARKET_REGULADOR:-previsao}" = "neutro" ] && s+=_reg_neutro
+    if [ "${MARKET_CRITERIO:-relativo}" = "absoluto" ]; then
+        s+=_absoluto
+        _difere "${MARKET_EPS:-1e-3}" 1e-3 && s+="_eps${MARKET_EPS}"
+    else
+        _difere "${MARKET_EPS_REL:-1e-3}" 1e-3 && s+="_erel${MARKET_EPS_REL}"
+    fi
+    [ "${MARKET_SCENARIOS:-1}" != "1" ] && s+="_${MARKET_SCENARIOS}cenarios"
+    _difere "${MARKET_ALPHA:-0.6}" 0.6 && s+="_alfa${MARKET_ALPHA}"
+    [ "${MARKET_STORAGE_PF:-none}" != "none" ] && s+="_fp${MARKET_STORAGE_PF}"
+    _difere "${MARKET_V_BACKOFF:-1e-3}" 1e-3 && s+="_recuo${MARKET_V_BACKOFF}"
+    _difere "${MARKET_V_ACAO_MIN:-0.971}" 0.971 && s+="_acaomin${MARKET_V_ACAO_MIN}"
+    _difere "${MARKET_V_ACAO_MAX:-1.03}" 1.03 && s+="_acaomax${MARKET_V_ACAO_MAX}"
+    [ "${MARKET_REALIZED:-1}" = "0" ] && s+=_demanda_prevista
+    [ "${MARKET_REALIZED_MODE:-perturb}" != "perturb" ] && s+="_real_${MARKET_REALIZED_MODE}"
+    _difere "${MARKET_REALIZED_SPREAD:-0.10}" 0.10 && s+="_desvio${MARKET_REALIZED_SPREAD}"
+    [ "${MARKET_REALIZED_DAY:-9}" != "9" ] && s+="_dia${MARKET_REALIZED_DAY}"
+    [ "${MARKET_MAX_ROUNDS:-150}" != "150" ] && s+="_max${MARKET_MAX_ROUNDS}rodadas"
+    [ "${NET_MESSAGE_SIZE:-real}" = "declarado" ] && s+=_tam_declarado
+    # Rede do projeto (OMNeT++)
+    if [ "${NET_BACKEND:-omnet}" = "omnet" ]; then
+        IFS=',' read -ra canais <<< "${TSCC_CANAL:-Link_6TiSCH_TSCH}"
+        for c in "${canais[@]}"; do
+            case "$c" in
+                Link_6TiSCH_TSCH) [ "${#canais[@]}" -gt 1 ] && s+=_6tisch ;;
+                Link_WiSUN_FAN)   s+="_wisun$(( ${TISCH_RATE_BPS:-50000} / 1000 ))k" ;;
+                RFMesh)           s+=_rfmesh ;;
+                PLC)              s+=_plc ;;
+                Link_4G)          s+=_4g ;;
+                Link_5G)          s+=_5g ;;
+                Link_Wired)       s+=_cabo ;;
+                *)                s+="_$c" ;;
+            esac
+        done
+        case ",${TSCC_CANAL:-Link_6TiSCH_TSCH}," in
+            *,Link_6TiSCH_TSCH,*) [ "${TISCH_CELLS:-2}" != "2" ] && s+="_${TISCH_CELLS}cells" ;;
+        esac
+        [ "${TSCC_TOPOLOGIA:-malha}" = "estrela" ] && s+=_estrela
+        [ "${TSCC_SUBESTACAO:-radio}" = "cabo" ] && s+=_sub_cabo
+        [ "${TSCC_SEMENTE:-0}" != "0" ] && s+="_semente${TSCC_SEMENTE}"
+        [ -n "${TSCC_ENLACES:-}" ] && s+="_enlaces_$(basename "$TSCC_ENLACES" .csv)"
+    fi
+    echo "$s"
+}
+
+SAIDA="${OPENTES_SAIDA:-$(_nome_saida)}"
+if [ "${1:-}" = "saida" ]; then echo "$SAIDA"; exit 0; fi
+# O que os simuladores gravam fica em bruto/; o resto da pasta sai dele.
+BRUTO="/app/output/$SAIDA/bruto"
+export MOSAIK_OUTPUT_DIR="$BRUTO"
 # A rede padrao e a do projeto: o OMNeT++ do TSCC, alcancado pelo simulador de
 # comunicacao no laco do Mosaik. `ideal` e `lossy` ficam para testes rapidos.
 export NET_BACKEND="${NET_BACKEND:-omnet}"
 export NET_TIME_SCALE="${NET_TIME_SCALE:-0.02}"
-export MARKET_RUN_DIR="/app/output/$SAIDA"
-mkdir -p "output/$SAIDA"
+export MARKET_RUN_DIR="$BRUTO"
 
 # Limpeza completa: containers, rede e orfaos. Os simuladores --remote aceitam
 # uma unica conexao e encerram depois dela, entao cada passada precisa deles novos.
@@ -154,8 +231,8 @@ _passada() {
     # recriaria o pade bem na hora em que o mosaik conecta.
     export RESULT_TAG="$tag" MARKET_NEGOTIATE="$negocia"
     if [ "$NET_BACKEND" = "omnet" ]; then
-        export NET_TRACE="/app/output/$SAIDA/msg_trace.csv"
-        export TSCC_LINKS_CSV="/output/$SAIDA/tscc_links.csv"
+        export NET_TRACE="$BRUTO/msg_trace.csv"
+        export TSCC_LINKS_CSV="/output/$SAIDA/bruto/tscc_links.csv"
         # O OMNeT++ primeiro: o simulador de comunicacao o consulta assim que o
         # Mosaik monta o cenario. A primeira vez compila e leva minutos.
         docker compose up -d omnet
@@ -182,6 +259,7 @@ cmd_market() {
     MARKET_OPERATION=0 _passada baseline 0
     echo ">> passada 'negociado' (negociacao multiagente e fase de operacao)"
     _passada negociado 1
+    _exportar
     RESULT="output/$SAIDA/"
 }
 
@@ -191,8 +269,9 @@ cmd_centralizado() {
     docker compose run --rm --no-deps -w /tmp -e PYTHONPATH=/market pade \
         sh -c "python -m market_opentes.dual --config /grid-data/13Bus/config.json \
                --max-rounds 300 --scenarios ${MARKET_SCENARIOS:-1} \
-               --settle-dir /app/output/$SAIDA \
-               --out /app/output/$SAIDA/history.json"
+               --settle-dir $BRUTO \
+               --out $BRUTO/history.json"
+    _exportar
     RESULT="output/$SAIDA/"
 }
 
@@ -200,14 +279,62 @@ cmd_figuras() {
     # A figura de PER usa o levantamento da rede que a execucao
     # simulou, quando existe; senao, o tisch_links.csv do caso.
     local enlaces=()
-    [ -f "output/$SAIDA/tscc_links.csv" ] && enlaces=(--links "/app/output/$SAIDA/tscc_links.csv")
+    [ -f "output/$SAIDA/bruto/tscc_links.csv" ] && enlaces=(--links "$BRUTO/tscc_links.csv")
     # O caso fica fora de /app, que e a pasta do cenario montada do host.
     docker compose run --rm --no-deps -v "$PWD/teams/tteso-market-opentes:/market:ro" \
         -v "$PWD/$CASO:/caso:ro" \
         -e PYTHONPATH=/market -e MARKET_GRID_DIR=/caso \
         -e MARKET_DATA_DIR=/caso -e MPLCONFIGDIR=/tmp \
-        mosaik python -m market_opentes.figuras --resultados "/app/output/$SAIDA" "${enlaces[@]}"
+        mosaik python -m market_opentes.figuras --resultados "$BRUTO" \
+        --out-dir "/app/output/$SAIDA/figuras" "${enlaces[@]}"
+    _exportar
     RESULT="output/$SAIDA/figuras/"
+}
+
+# A configuracao da execucao, que o LEIA-ME.md descreve. $1 = 1 para sobrescrever.
+_grava_config() {
+    local arq="output/$SAIDA/bruto/configuracao.env" par k
+    [ "$1" = 1 ] || [ ! -f "$arq" ] || return 0
+    {
+        echo "# Configuracao com que esta pasta foi gerada (run.sh)."
+        for par in NET_BACKEND=omnet NET_DROP_PROBABILITY=0 MARKET_FASE=1 \
+                   MARKET_DISPOSITIVO=independente MARKET_REGULADOR=previsao \
+                   MARKET_CRITERIO=relativo MARKET_EPS=1e-3 MARKET_EPS_REL=1e-3 \
+                   MARKET_SCENARIOS=1 MARKET_ALPHA=0.6 MARKET_STORAGE_PF=none \
+                   MARKET_V_BACKOFF=1e-3 MARKET_V_ACAO_MIN=0.971 MARKET_V_ACAO_MAX=1.03 \
+                   MARKET_REALIZED=1 MARKET_REALIZED_MODE=perturb MARKET_REALIZED_SPREAD=0.10 \
+                   MARKET_REALIZED_DAY=9 MARKET_MAX_ROUNDS=150 NET_MESSAGE_SIZE=real \
+                   TSCC_CANAL=Link_6TiSCH_TSCH TISCH_CELLS=2 TISCH_RATE_BPS=50000 \
+                   TSCC_TOPOLOGIA=malha TSCC_SUBESTACAO=radio TSCC_SEMENTE=0 \
+                   TSCC_ENLACES= MARKET_ROUND_TIMEOUT=; do
+            k="${par%%=*}"
+            echo "$k=${!k:-${par#*=}}"
+        done
+    } > "$arq"
+}
+
+# Pastas de versoes anteriores, com tudo na raiz: os arquivos brutos vao para bruto/.
+_migra_bruto() {
+    local d="output/$SAIDA" f
+    for f in result_baseline.csv result_negociado.csv run.json msg_trace.csv tscc_links.csv \
+             figuras.npz history.json dlmp.csv flexibility.csv transactions.csv market_series.csv; do
+        [ -f "$d/$f" ] && mv "$d/$f" "$d/bruto/$f"
+    done
+    return 0
+}
+
+# Organiza a pasta no formato do TSDQ, a partir de bruto/ (cli/exportar_tsdq.py).
+_exportar() {
+    _grava_config 0
+    echo ">> organizando output/$SAIDA/ (eletrico/, comunicacao/, mercado/, LEIA-ME.md)"
+    docker compose run --rm --no-deps -v "$PWD/cli:/cli:ro" -v "$PWD/output:/app/output" \
+        -e OPENTES_DATA="$(date +%d/%m/%Y)" grid \
+        python /cli/exportar_tsdq.py "/app/output/$SAIDA" 2>&1 | grep -v -E "DSS:|^Waiting|Job done|^>>"
+}
+
+cmd_exportar() {
+    _exportar
+    RESULT="output/$SAIDA/"
 }
 
 cmd_caso() {
@@ -276,11 +403,14 @@ COMMAND="${1:-}"
 case "$COMMAND" in
     ""|-h|--help|help) usage; exit 0 ;;
     submodulos) shift; cmd_submodulos "$@"; exit 0 ;;
-    market|centralizado|figuras|caso) ;;
+    market|centralizado|figuras|exportar|caso) ;;
     *) echo "!! comando desconhecido: '${COMMAND}' (use opentes --help)" >&2; exit 1 ;;
 esac
 
 _exige_submodulos
+mkdir -p "output/$SAIDA/bruto"
+_migra_bruto
+case "$COMMAND" in market|centralizado) _grava_config 1 ;; esac
 _cleanup
 echo ">> [OpenTES] ${COMMAND} (resultados em output/$SAIDA)"
 "cmd_${COMMAND}"

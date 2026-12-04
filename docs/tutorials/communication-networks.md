@@ -31,7 +31,7 @@ de execução.
 ## 2. Wi-SUN FAN, o mesmo rádio com acesso por disputa
 
 ```bash
-TSCC_CANAL=Link_WiSUN_FAN OPENTES_SAIDA=market_wisun_50k ./run.sh market
+TSCC_CANAL=Link_WiSUN_FAN ./run.sh market    # output/Co_simulacao_completa_wisun50k/
 ```
 
 Leva cerca de 2,5 minutos.
@@ -41,7 +41,7 @@ Leva cerca de 2,5 minutos.
 ```bash
 # RF Mesh em estrela, com a subestação por cabo
 TSCC_CANAL=RFMesh TSCC_TOPOLOGIA=estrela TSCC_SUBESTACAO=cabo \
-  MARKET_ROUND_TIMEOUT=6 OPENTES_SAIDA=market_rfmesh_estrela_cabo ./run.sh market
+  MARKET_ROUND_TIMEOUT=6 ./run.sh market    # output/Co_simulacao_completa_rfmesh_estrela_sub_cabo/
 ```
 
 `TSCC_CANAL` aceita os sete canais do `Profiles.ned` do TSCC, `Link_6TiSCH_TSCH`,
@@ -52,13 +52,13 @@ para o concentrador, o DSO e o mercado. Nos canais de taxa fixa, cada mensagem
 perdida faz o remetente aguardar o tempo limite da rodada em relógio real (15 s,
 por padrão) antes de retransmitir. Essa espera domina a execução, e
 `MARKET_ROUND_TIMEOUT=6` a encurta sem alterar o resultado. O levantamento dos
-enlaces simulados fica em `output/<pasta>/tscc_links.csv`.
+enlaces simulados fica em `output/<pasta>/comunicacao/tscc_links.csv`.
 
 ## 4. Entrega ideal e canal com perda
 
 ```bash
-NET_BACKEND=ideal OPENTES_SAIDA=market_ideal ./run.sh market
-NET_BACKEND=lossy NET_DROP_PROBABILITY=0.05 OPENTES_SAIDA=market_perda ./run.sh market
+NET_BACKEND=ideal ./run.sh market                              # output/Simulacao_ideal/
+NET_BACKEND=lossy NET_DROP_PROBABILITY=0.05 ./run.sh market    # output/Simulacao_com_perda_5pct/
 ```
 
 Nos dois casos as mensagens ficam dentro do processo dos agentes, e o `omnet` e
@@ -74,10 +74,11 @@ ao da entrega ideal.
 Em cada pasta, o `run.json` registra o tempo de rede de cada ciclo e as
 retransmissões, e o `msg_trace.csv` tem uma linha por mensagem (remetente,
 destino, tamanho, atraso, perda). As figuras de comunicação são geradas pelo
-`./run.sh figuras` com a pasta indicada em `OPENTES_SAIDA`.
+`./run.sh figuras` com as mesmas variáveis da execução, ou com a pasta em
+`OPENTES_SAIDA`.
 
 ```bash
-OPENTES_SAIDA=market ./run.sh figuras
+TSCC_CANAL=Link_WiSUN_FAN ./run.sh figuras
 ```
 
 | Figura | O que mostra |

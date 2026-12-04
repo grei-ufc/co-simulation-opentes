@@ -9,9 +9,9 @@ a lado em `output/`.
 
 | Formulação | Variáveis | Pasta |
 |---|---|---|
-| por barra | `MARKET_FASE=0` | `output/market_por_no/` |
-| por fase, inversor de quatro fios (padrão) | `MARKET_FASE=1` | `output/market/` |
-| por fase, inversor de três fios | `MARKET_DISPOSITIVO=equilibrado` | `output/market_equilibrado/` |
+| por barra | `MARKET_FASE=0` | `output/Co_simulacao_completa_por_barra/` |
+| por fase, inversor de quatro fios (padrão) | `MARKET_FASE=1` | `output/Co_simulacao_completa/` |
+| por fase, inversor de três fios | `MARKET_DISPOSITIVO=equilibrado` | `output/Co_simulacao_completa_3fios/` |
 
 O porquê de cada uma está em [O modelo de mercado](../explanation/market-model.md#a-analise-por-fase).
 
@@ -35,13 +35,10 @@ Na primeira vez, o `run.sh` gera a matriz de sensibilidade por barra
 ## 3. Inversor de três fios
 
 ```bash
-export MARKET_DISPOSITIVO=equilibrado OPENTES_SAIDA=market_equilibrado
+export MARKET_DISPOSITIVO=equilibrado
 ./run.sh centralizado && ./run.sh market && ./run.sh figuras
-unset MARKET_DISPOSITIVO OPENTES_SAIDA
+unset MARKET_DISPOSITIVO
 ```
-
-`OPENTES_SAIDA` mantém esta execução fora de `output/market/`. Pelo console, o
-nome da pasta é montado a partir da configuração.
 
 ## O que comparar
 

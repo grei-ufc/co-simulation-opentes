@@ -23,7 +23,7 @@ termina em poucos minutos. `NET_TIME_SCALE` só vale para o `lossy`.
 ## Cells por enlace na 6TiSCH
 
 ```bash
-TISCH_CELLS=5 OPENTES_SAIDA=market_6tisch_c5 ./run.sh market
+TISCH_CELLS=5 ./run.sh market    # output/Co_simulacao_completa_5cells/
 ```
 
 Cada *cell* leva um quadro de 127 bytes por *slotframe* de 4,04 s. O padrão, 2,
@@ -34,19 +34,23 @@ console aceita de 1 a 20.
 ## Taxa do Wi-SUN FAN
 
 ```bash
-TSCC_CANAL=Link_WiSUN_FAN TISCH_RATE_BPS=150000 OPENTES_SAIDA=market_wisun_150k ./run.sh market
+TSCC_CANAL=Link_WiSUN_FAN TISCH_RATE_BPS=150000 MARKET_ROUND_TIMEOUT=3 ./run.sh market    # output/Co_simulacao_completa_wisun150k/
 ```
 
 `50000` é o rádio da tese. `150000` e `300000` transmitem mais rápido, mas a
 sensibilidade do rádio cai e a rede perde enlaces. A 300 kbps a negociação não
 converge na IEEE 13, porque a ligação da subestação ao resto do alimentador passa
-a depender de enlaces com PER alto.
+a depender de enlaces com PER alto. A 150 kbps a negociação converge em 42 rodadas,
+mas na operação o ciclo 1 perde mensagens do concentrador para alguns
+prosumidores. Cada perda faz o remetente esperar o tempo limite da rodada (15 s em
+relógio real) antes de retransmitir, e a execução leva bem mais que a de 50 kbps;
+`MARKET_ROUND_TIMEOUT=3` encurta essa espera sem alterar o resultado.
 
 ## Canais de taxa fixa
 
 ```bash
 TSCC_CANAL=RFMesh TSCC_TOPOLOGIA=estrela TSCC_SUBESTACAO=cabo \
-  MARKET_ROUND_TIMEOUT=6 OPENTES_SAIDA=market_rfmesh_estrela_cabo ./run.sh market
+  MARKET_ROUND_TIMEOUT=6 ./run.sh market    # output/Co_simulacao_completa_rfmesh_estrela_sub_cabo/
 ```
 
 RF Mesh, PLC, 4G, 5G e cabo usam a taxa, o atraso e o PER declarados no
@@ -66,7 +70,8 @@ resultado.
 
 ## A pasta de saída
 
-Pelo console, o nome da pasta é montado a partir da configuração
-([Usando o console](../tutorials/console.md#uma-pasta-por-configuracao)). Pela
-linha de comando, defina `OPENTES_SAIDA`, ou a execução grava em
-`output/market/` por cima da rede ideal.
+O nome da pasta é montado a partir da configuração, pelo console e pela linha de
+comando: a rede do projeto grava em `Co_simulacao_completa`, com um sufixo para
+cada variável fora do padrão, e as outras redes em `Simulacao_ideal` e
+`Simulacao_com_perda_<p>pct`
+([o nome da pasta](../reference/output-files.md#o-nome-da-pasta)).

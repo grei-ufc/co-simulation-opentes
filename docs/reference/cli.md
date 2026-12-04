@@ -20,31 +20,34 @@ explicitamente.
 
 | Comando | O que faz | Grava | Tempo |
 |---|---|---|---|
-| `market` | co-simulação completa, em duas passadas sobre a mesma demanda realizada: `baseline` (programação dos prosumidores, sem mecanismo) e `negociado` (negociação multiagente e fase de operação) | `result_baseline.csv`, `result_negociado.csv`, `run.json`, `msg_trace.csv` | ~3 min com a rede do projeto; ~1 min com `NET_BACKEND=ideal` |
-| `centralizado` | a mesma negociação, sem agentes nem mosaik, mais a liquidação | `figuras.npz`, `history.json`, `dlmp.csv`, `flexibility.csv`, `transactions.csv`, `market_series.csv` | ~1 min |
+| `market` | co-simulação completa, em duas passadas sobre a mesma demanda realizada: `baseline` (programação dos prosumidores, sem mecanismo) e `negociado` (negociação multiagente e fase de operação) | `eletrico/` e, com a rede do projeto, `comunicacao/` | ~3 min com a rede do projeto; ~1 min com `NET_BACKEND=ideal` |
+| `centralizado` | a mesma negociação, sem agentes nem mosaik, mais a liquidação | `mercado/` | ~1 min |
 | `figuras` | as figuras a partir das saídas dos dois comandos acima | `figuras/` | segundos |
+| `exportar` | refaz `eletrico/`, `comunicacao/`, `mercado/` e o `LEIA-ME.md` a partir de `bruto/`, o que os três comandos acima já fazem ao terminar | as mesmas pastas | segundos |
 | `caso` | regenera o caso IEEE 13 e as duas matrizes de sensibilidade | `teams/tsre-der-opentes/data/13Bus/` | ~1 min |
 
 `market` e `centralizado` exigem o `CPLEX_HOME` e geram a matriz de
-sensibilidade da formulação em uso, se ela faltar.
+sensibilidade da formulação em uso, se ela faltar. O que cada pasta contém está
+em [Arquivos de saída](output-files.md#a-pasta-de-uma-execucao).
 
 ## Pasta de resultados
 
-| Condição | Pasta |
-|---|---|
-| `OPENTES_SAIDA` definida | `output/$OPENTES_SAIDA/` |
-| `MARKET_FASE=1` (padrão) | `output/market/` |
-| `MARKET_FASE=0` | `output/market_por_no/` |
+Cada configuração grava numa pasta própria de `output/`. No padrão, a pasta é
+`output/Co_simulacao_completa/`, e cada variável fora do padrão acrescenta um
+sufixo, como `_por_barra` ou `_5cells`. A regra completa está em
+[Arquivos de saída](output-files.md#o-nome-da-pasta). `./run.sh saida` mostra o
+nome da configuração atual, e `OPENTES_SAIDA`, quando definida, substitui o nome.
 
 ## Exemplos
 
 ```bash
 export CPLEX_HOME=$HOME/IBM/CPLEX_Studio2211/cplex
 opentes centralizado && opentes market && opentes figuras
-MARKET_FASE=0 opentes market
-NET_BACKEND=ideal opentes market
-TSCC_CANAL=Link_WiSUN_FAN OPENTES_SAIDA=market_wisun_50k opentes market
-TSCC_CANAL=PLC TSCC_TOPOLOGIA=estrela OPENTES_SAIDA=market_plc opentes market
+MARKET_FASE=0 opentes market                       # Co_simulacao_completa_por_barra
+TISCH_CELLS=5 opentes market                       # Co_simulacao_completa_5cells
+TSCC_CANAL=Link_WiSUN_FAN opentes market           # Co_simulacao_completa_wisun50k
+TSCC_CANAL=PLC TSCC_TOPOLOGIA=estrela opentes market  # Co_simulacao_completa_plc_estrela
+NET_BACKEND=ideal opentes market                   # Simulacao_ideal
 ```
 
 Qualquer variável de [Variáveis de ambiente](environment-variables.md) vale na

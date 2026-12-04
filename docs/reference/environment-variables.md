@@ -9,7 +9,7 @@ console grava as que configura em `.opentes.env`.
 | Variável | Padrão | O que muda |
 |---|---|---|
 | `CPLEX_HOME` | nenhum (obrigatória) | pasta `cplex` da instalação do CPLEX no host, montada nos contêineres |
-| `OPENTES_SAIDA` | `market` ou `market_por_no` | pasta de resultados dentro de `output/` |
+| `OPENTES_SAIDA` | tirado da configuração (`Co_simulacao_completa` no padrão) | pasta de resultados dentro de `output/` ([o nome da pasta](output-files.md#o-nome-da-pasta)) |
 | `MOSAIK_N_PASSOS` | `96` | passos de 15 min da co-simulação |
 
 ## Formulação do mercado
