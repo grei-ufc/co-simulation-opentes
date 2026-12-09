@@ -23,27 +23,31 @@ termina em poucos minutos. `NET_TIME_SCALE` só vale para o `lossy`.
 ## Cells por enlace na 6TiSCH
 
 ```bash
-TISCH_CELLS=5 ./run.sh market    # output/Co_simulacao_completa_5cells/
+TISCH_CELLS=2 ./run.sh market    # output/Co_simulacao_completa_2cells/
 ```
 
-Cada *cell* leva um quadro de 127 bytes por *slotframe* de 4,04 s. O padrão, 2,
-é a calibração com os tempos da tese. O tempo de rede cai na proporção do número
-de *cells*, e o ciclo 3 fica dentro dos 300 s a partir de 4 ou 5 *cells*. O
-console aceita de 1 a 20.
+Cada *cell* leva um quadro de 127 bytes por *slotframe* de 4,04 s, e o tempo de
+rede cai na proporção do número de *cells*. O ciclo 3 só fica dentro dos 300 s a
+partir de 4 *cells*, e o padrão, 5, deixa folga de 28%. Acima de 7, o
+concentrador não cabe nos 101 *timeslots* do *slotframe*, limite que o modelo não
+verifica. O console aceita de 1 a 20 para estudos de sensibilidade; a conta está
+em [A rede de comunicação](../explanation/communication-network.md#quantas-cells-por-enlace).
 
 ## Taxa do Wi-SUN FAN
 
 ```bash
-TSCC_CANAL=Link_WiSUN_FAN TISCH_RATE_BPS=150000 MARKET_ROUND_TIMEOUT=3 ./run.sh market    # output/Co_simulacao_completa_wisun150k/
+TSCC_CANAL=Link_WiSUN_FAN TISCH_RATE_BPS=150000 MARKET_ROUND_TIMEOUT=5 ./run.sh market    # output/Co_simulacao_completa_wisun150k/
 ```
 
 `50000` é o rádio da tese. `150000` e `300000` transmitem mais rápido, mas a
-sensibilidade do rádio cai e a rede perde enlaces. A 300 kbps a negociação não
-converge na IEEE 13, porque a ligação da subestação ao resto do alimentador passa
-a depender de enlaces com PER alto. A 150 kbps a negociação converge em 42 rodadas,
+sensibilidade do rádio cai e a rede perde enlaces (62, 50 e 38 na IEEE 13). A
+300 kbps a rede não fecha o laço do mercado, porque a ligação da subestação ao
+resto do alimentador passa a depender de enlaces com PER alto, e o despacho não
+chega a todos os prosumidores. A 150 kbps a negociação converge em 42 rodadas,
 mas na operação o ciclo 1 perde mensagens do concentrador para alguns
 prosumidores. Cada perda faz o remetente esperar o tempo limite da rodada (15 s em
-relógio real) antes de retransmitir, e a execução leva bem mais que a de 50 kbps;
+relógio real) antes de retransmitir, e a execução leva bem mais que a de 50 kbps
+(27 min com `MARKET_ROUND_TIMEOUT=5`, em 07/12/2026);
 `MARKET_ROUND_TIMEOUT=3` encurta essa espera sem alterar o resultado.
 
 ## Canais de taxa fixa

@@ -16,7 +16,7 @@ o mesmo nome. A base diz a rede entre os agentes:
 
 A configuração padrão não leva sufixo: análise por fase, inversor de quatro fios,
 derivações do regulador pela previsão, critério relativo com 10⁻³, um cenário por
-prosumidor e, na rede do projeto, 6TiSCH com TSCH, 2 *cells*, malha e subestação
+prosumidor e, na rede do projeto, 6TiSCH com TSCH, 5 *cells*, malha e subestação
 pelo rádio. Cada variável fora do padrão acrescenta um sufixo, nesta ordem:
 
 | Sufixo | Variável |
@@ -33,7 +33,7 @@ pelo rádio. Cada variável fora do padrão acrescenta um sufixo, nesta ordem:
 | `_max<n>rodadas` | `MARKET_MAX_ROUNDS` diferente de 150 |
 | `_tam_declarado` | `NET_MESSAGE_SIZE=declarado` |
 | `_wisun50k`, `_rfmesh`, `_plc`, `_4g`, `_5g`, `_cabo` | `TSCC_CANAL` (o Wi-SUN com a taxa de `TISCH_RATE_BPS`) |
-| `_<n>cells` | `TISCH_CELLS` diferente de 2, no 6TiSCH |
+| `_<n>cells` | `TISCH_CELLS` diferente de 5, no 6TiSCH |
 | `_estrela` | `TSCC_TOPOLOGIA=estrela` |
 | `_sub_cabo` | `TSCC_SUBESTACAO=cabo` |
 | `_semente<n>`, `_enlaces_<arquivo>` | `TSCC_SEMENTE` e `TSCC_ENLACES` |

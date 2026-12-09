@@ -44,7 +44,7 @@ services:
       # tisch_links.csv a repetir; vazio = levantamento de radio sorteado.
       - TSCC_ENLACES=${TSCC_ENLACES:-}
       - TSCC_SEMENTE=${TSCC_SEMENTE:-0}
-      - TISCH_CELLS=${TISCH_CELLS:-2}
+      - TISCH_CELLS=${TISCH_CELLS:-5}
       - TISCH_RATE_BPS=${TISCH_RATE_BPS:-50000}
       # Levantamento dos enlaces simulados (o run.sh aponta para a pasta dos
       # resultados).

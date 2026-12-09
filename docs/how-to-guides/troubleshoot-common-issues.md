@@ -49,12 +49,14 @@ quando uma mensagem se perde, caso em que o agente aguarda `MARKET_ROUND_TIMEOUT
 perda pela distância, essa espera pode somar muitos minutos, e o andamento
 aparece em `docker compose logs pade`.
 
-## Wi-SUN a 300 kbps não converge
+## Wi-SUN a 300 kbps não fecha
 
-O resultado é esperado na IEEE 13, porque, com a sensibilidade menor, a ligação da
-subestação ao resto do alimentador depende de enlaces com PER alto, as mensagens
-grandes não chegam ao destino e o concentrador esgota as retentativas. Use 50
-ou 150 kbps ([Resultados](../results.md#comparacao-de-redes-6tisch-com-mais-cells-e-wi-sun-fan)).
+O resultado é esperado na IEEE 13. Com a sensibilidade menor, a rede fica com 38
+enlaces, a ligação da subestação ao resto do alimentador depende de enlaces com
+PER alto, assinaturas do despacho se perdem e o concentrador esgota as
+retentativas na operação. A negociação pode até convergir, mas o despacho termina
+no tempo limite. Use 50 ou 150 kbps
+([Resultados](../results.md#comparacao-de-redes-numero-de-cells-da-6tisch-e-wi-sun-fan)).
 
 ## Figuras faltando
 

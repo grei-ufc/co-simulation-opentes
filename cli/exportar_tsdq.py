@@ -633,7 +633,7 @@ def descrever_config(cfg):
         if "Link_WiSUN_FAN" in g("TSCC_CANAL", ""):
             txt += f" a {int(g('TISCH_RATE_BPS', '50000')) // 1000} kbps"
         if "Link_6TiSCH_TSCH" in g("TSCC_CANAL", "Link_6TiSCH_TSCH"):
-            txt += f", {g('TISCH_CELLS', '2')} *cells* por enlace"
+            txt += f", {g('TISCH_CELLS', '5')} *cells* por enlace"
         linhas += [("Rede entre os agentes", "OMNeT++ (TSCC) no laço do Mosaik"), ("Canal", txt),
                    ("Topologia da rede", g("TSCC_TOPOLOGIA", "malha")),
                    ("Subestação", "pelo rádio" if g("TSCC_SUBESTACAO", "radio") == "radio" else "por cabo")]

@@ -63,7 +63,7 @@ e o `./run.sh figuras` o usa na figura do PER por distância.
 
 | `TSCC_CANAL` | Canal | Modelo |
 |---|---|---|
-| `Link_6TiSCH_TSCH` (padrão) | 6TiSCH com TSCH | rede da tese, em que cada enlace transmite um quadro de 127 bytes em cada *cell* reservada do *slotframe* de 4,04 s (`TISCH_CELLS`, padrão 2, calibrado com os tempos da tese) |
+| `Link_6TiSCH_TSCH` (padrão) | 6TiSCH com TSCH | rede da tese, em que cada enlace transmite um quadro de 127 bytes em cada *cell* reservada do *slotframe* de 4,04 s (`TISCH_CELLS`, padrão 5, dimensionado pelo orçamento de 300 s do ciclo) |
 | `Link_WiSUN_FAN` | Wi-SUN FAN | mesmo rádio e mesma propagação, com acesso por CSMA/CA, salto de canal assíncrono e quadros de 1.280 bytes (`TISCH_RATE_BPS` de 50, 150 ou 300 kbps) |
 | `RFMesh` | RF Mesh | 150 kbps, 20 ms e PER de 3% |
 | `PLC` | PLC de banda estreita | 100 kbps, 30 ms e PER de 2% |
@@ -82,16 +82,57 @@ tamanho, PER(L) = 1 − (1 − PER₁₂₇)^(L/127).
 
 ## De onde vem o tempo da 6TiSCH
 
-Com 2 *cells* por enlace num *slotframe* de 4,04 s, um enlace transmite um quadro de
-127 bytes a cada 2,02 s, cerca de 63 B/s. Uma mensagem de 24 kB, com 190
-quadros, leva 384 s num salto. As mensagens da negociação com λ e programação
-por porta têm de 20 a 34 kB, e por isso o ciclo 3 de cada rodada passa dos 300 s
-reservados.
+Com *c* *cells* por enlace num *slotframe* de 4,04 s, um enlace transmite um
+quadro de 127 bytes a cada 4,04/*c* s. Uma mensagem de *N* quadros leva, num
+salto, cerca de *N* × 4,04 / *c* segundos, mais a espera do primeiro quadro (até
+um *slotframe*) e as retentativas. Com as 5 *cells* do padrão, um enlace escoa
+cerca de 157 B/s, e uma mensagem de 24 kB, com 190 quadros, leva 154 s, que é a
+mediana medida na negociação.
 
 No IEEE 13, o concentrador fica no transformador da subestação, na mesma
 coordenada do DSO e do agente de mercado, e todo o tráfego dos ciclos 2 e 3
 acontece entre esses três. Com `TSCC_SUBESTACAO=cabo`, essa troca sai do rádio
-e o ciclo 3 cabe no orçamento ([Resultados](../results.md#de-onde-vem-esse-tempo)).
+([Resultados](../results.md#de-onde-vem-esse-tempo)).
+
+## Quantas cells por enlace
+
+A tese não informa o número de *cells*, e o padrão da plataforma vem de um
+dimensionamento com dois limites.
+
+O limite de baixo é o tempo. Cada ciclo tem 300 s da janela de 15 minutos, e a
+maior mensagem do ciclo 3, do agente de mercado ao DSO, tem 268 quadros e
+atravessa um salto. Para caber, 268 × 4,04 / *c* ≤ 300, ou seja, *c* ≥ 3,6: são
+necessárias pelo menos 4 *cells*. A varredura confirma a conta (cenário padrão,
+07/12/2026, mesmo resultado elétrico e 42 rodadas em todas as linhas):
+
+| *Cells* | Ciclo 3 por rodada | Rodadas acima de 300 s | Despacho, maior atraso | Ocupação do concentrador |
+|---|---|---|---|---|
+| 1 | 945 a 1.080 s | 42 | 2.319 s | 14 de 101 *timeslots* |
+| 2 | 472 a 541 s | 42 | 1.168 s | 28 |
+| 3 | 315 a 361 s | 42 | 781 s | 42 |
+| 4 | 237 a 271 s | 0 | 585 s | 56 |
+| 5 (padrão) | 190 a 216 s | 0 | 470 s | 70 |
+| 6 | 161 a 183 s | 0 | 392 s | 84 |
+
+O limite de cima é o *slotframe*. Ele tem 101 *timeslots*, um deles reservado à
+*cell* compartilhada da configuração mínima, e um nó com um único rádio usa no
+máximo uma *cell* por *timeslot*. Uma *cell* dedicada serve a um sentido do
+enlace, e o mercado troca mensagens nos dois, então um nó com *k* vizinhos na
+rota ocupa 2*kc* *timeslots*. Nas rotas do levantamento padrão, o concentrador
+fala com 7 vizinhos: com 7 *cells* ele ocupa 98 *timeslots*, e com 8 já não
+cabe. O modelo calcula cada enlace em separado e não verifica esse limite, por
+isso aceita 10 ou 20 *cells* e devolve tempos que nenhum escalonamento real
+produziria.
+
+Entre 4 e 7, o padrão é 5. Com 4, o ciclo 3 fica a menos de 10% do orçamento,
+pouca folga para um modelo sem fila nem disputa e para uma mensagem que cresce
+com o número de portas do caso. Com 5, a folga é de 28% e o concentrador ainda
+deixa 30 *timeslots* livres para o tráfego de controle da 6TiSCH e para outras
+aplicações; com 6, a folga sobe para 39%, mas a ocupação chega a 84 de 101. As
+*cells* a mais só servem à negociação do dia seguinte: na operação, a maior
+mensagem tem 1,4 kB e cabe com folga em qualquer linha da tabela. A MSF faria
+esse ajuste de forma dinâmica, acrescentando *cells* durante a rajada da
+negociação e retirando-as depois.
 
 ## Limitações do modelo
 

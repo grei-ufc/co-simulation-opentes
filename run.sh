@@ -70,7 +70,7 @@ Variaveis mais usadas (todas em docker-compose.yaml):
                         RFMesh, PLC, Link_4G, Link_5G ou Link_Wired (cabo)
   TSCC_TOPOLOGIA        malha (padrao) ou estrela
   TSCC_SUBESTACAO       radio (padrao) ou cabo, para concentrador, DSO e mercado
-  TISCH_CELLS           cells por enlace do Link_6TiSCH_TSCH (padrao 2)
+  TISCH_CELLS           cells por enlace do Link_6TiSCH_TSCH (padrao 5)
   TISCH_RATE_BPS        taxa do Wi-SUN FAN: 50000 (padrao), 150000 ou 300000
   MARKET_ROUND_TIMEOUT  espera, em relogio, antes de retransmitir uma mensagem
                         perdida (padrao 15 s com omnet; 6 basta nos canais com perda)
@@ -79,7 +79,7 @@ Exemplos:
   export CPLEX_HOME=$HOME/IBM/CPLEX_Studio2211/cplex
   opentes centralizado && opentes market && opentes figuras
   MARKET_FASE=0 opentes market              -> Co_simulacao_completa_por_barra
-  TISCH_CELLS=5 opentes market              -> Co_simulacao_completa_5cells
+  TISCH_CELLS=2 opentes market              -> Co_simulacao_completa_2cells
   TSCC_CANAL=Link_WiSUN_FAN opentes market  -> Co_simulacao_completa_wisun50k
   TSCC_CANAL=PLC TSCC_TOPOLOGIA=estrela opentes market
                                             -> Co_simulacao_completa_plc_estrela
@@ -106,7 +106,7 @@ fi
 # e cada variavel fora do padrao acrescenta um sufixo, sempre na mesma ordem. O
 # padrao nao leva sufixo: por fase, quatro fios, derivacoes pela previsao,
 # criterio relativo com 1e-3, um cenario por prosumidor e, na rede do projeto,
-# 6TiSCH com TSCH, 2 cells, malha e subestacao pelo radio. OPENTES_SAIDA, quando
+# 6TiSCH com TSCH, 5 cells, malha e subestacao pelo radio. OPENTES_SAIDA, quando
 # definida, substitui o nome.
 _difere() { awk -v a="$1" -v b="$2" 'BEGIN { exit !((a + 0) != (b + 0)) }'; }
 
@@ -157,7 +157,7 @@ _nome_saida() {
             esac
         done
         case ",${TSCC_CANAL:-Link_6TiSCH_TSCH}," in
-            *,Link_6TiSCH_TSCH,*) [ "${TISCH_CELLS:-2}" != "2" ] && s+="_${TISCH_CELLS}cells" ;;
+            *,Link_6TiSCH_TSCH,*) [ "${TISCH_CELLS:-5}" != "5" ] && s+="_${TISCH_CELLS}cells" ;;
         esac
         [ "${TSCC_TOPOLOGIA:-malha}" = "estrela" ] && s+=_estrela
         [ "${TSCC_SUBESTACAO:-radio}" = "cabo" ] && s+=_sub_cabo
@@ -314,7 +314,7 @@ _grava_config() {
                    MARKET_V_BACKOFF=1e-3 MARKET_V_ACAO_MIN=0.971 MARKET_V_ACAO_MAX=1.03 \
                    MARKET_REALIZED=1 MARKET_REALIZED_MODE=perturb MARKET_REALIZED_SPREAD=0.10 \
                    MARKET_REALIZED_DAY=9 MARKET_MAX_ROUNDS=150 NET_MESSAGE_SIZE=real \
-                   TSCC_CANAL=Link_6TiSCH_TSCH TISCH_CELLS=2 TISCH_RATE_BPS=50000 \
+                   TSCC_CANAL=Link_6TiSCH_TSCH TISCH_CELLS=5 TISCH_RATE_BPS=50000 \
                    TSCC_TOPOLOGIA=malha TSCC_SUBESTACAO=radio TSCC_SEMENTE=0 \
                    TSCC_ENLACES= MARKET_ROUND_TIMEOUT=; do
             k="${par%%=*}"

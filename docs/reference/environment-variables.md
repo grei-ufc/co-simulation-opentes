@@ -64,7 +64,7 @@ Só com `NET_BACKEND=omnet`, o padrão.
 | `TSCC_CANAL` | `Link_6TiSCH_TSCH` | canal (ou canais, separados por vírgula) do `Profiles.ned` do TSCC, entre `Link_6TiSCH_TSCH` e `Link_WiSUN_FAN` (o modelo da tese) e `RFMesh`, `PLC`, `Link_4G`, `Link_5G` e `Link_Wired` (taxa fixa) |
 | `TSCC_TOPOLOGIA` | `malha` | `malha` (enlaces pelo modelo de rádio da tese, rotas multissalto) ou `estrela` (cada barra direto ao concentrador) |
 | `TSCC_SUBESTACAO` | `radio` | `radio` (como na tese) ou `cabo` (concentrador, DSO e mercado por `Link_Wired`) |
-| `TISCH_CELLS` | `2` | no `Link_6TiSCH_TSCH`, número de *cells* por enlace a cada *slotframe* de 4,04 s |
+| `TISCH_CELLS` | `5` | no `Link_6TiSCH_TSCH`, número de *cells* por enlace a cada *slotframe* de 4,04 s (o padrão vem do dimensionamento descrito em [A rede de comunicação](../explanation/communication-network.md#quantas-cells-por-enlace)) |
 | `TISCH_RATE_BPS` | `50000` | no `Link_WiSUN_FAN`, a taxa do rádio, `50000`, `150000` ou `300000` |
 | `TSCC_ENLACES` | vazio | um `tisch_links.csv` a repetir, como `/grid-data/13Bus/tisch_links.csv` (vazio, o levantamento de rádio é sorteado com `TSCC_SEMENTE`) |
 | `TSCC_SEMENTE` | `0` | semente do levantamento de rádio e do `AgentNode` |

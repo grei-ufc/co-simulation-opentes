@@ -89,20 +89,21 @@ TSCC_CANAL=Link_WiSUN_FAN ./run.sh figuras
 
 ## O que esperar
 
-A tabela abaixo foi medida em 02/12/2026 com o mercado padrão, e em todas as
-linhas a negociação convergiu em 42 rodadas, com o mesmo resultado elétrico.
+A tabela abaixo foi medida com o mercado padrão (a linha da 6TiSCH em
+07/12/2026, as outras em 02/12/2026), e em todas as linhas a negociação
+convergiu em 42 rodadas, com o mesmo resultado elétrico.
 
 | Rede | Ciclo 3 por rodada | Mensagens perdidas e recuperadas | Co-simulação |
 |---|---|---|---|
-| 6TiSCH com TSCH, malha, rádio (padrão) | 472 a 541 s | 5 de 2.987 | 3 min |
+| 6TiSCH com TSCH, 5 *cells*, malha, rádio (padrão) | 190 a 216 s | 8 de 2.991 | 3,5 min |
 | Wi-SUN FAN, 50 kbps | 5,3 a 5,9 s | 3 de 2.983 | 2,5 min |
 | RF Mesh, estrela, cabo (`MARKET_ROUND_TIMEOUT=6`) | 2,5 ms | 458 de 3.617 (13%) | 22 min |
 | Entrega ideal | 0 | 0 | 1 min |
 
-O orçamento de rede de cada ciclo é de 300 s. No 6TiSCH com TSCH e 2 *cells*, o
-ciclo 3 passa dele em todas as 42 rodadas, e fica dentro com 5 *cells* ou mais,
-com o Wi-SUN ou com a subestação por cabo. A tabela completa, com 1 a 20 *cells*
-e as três taxas do Wi-SUN, está em
-[Resultados](../results.md#comparacao-de-redes-6tisch-com-mais-cells-e-wi-sun-fan).
+O orçamento de rede de cada ciclo é de 300 s. No 6TiSCH com TSCH o ciclo 3 passa
+dele em todas as 42 rodadas com 1, 2 ou 3 *cells*, e fica dentro a partir de 4.
+O padrão, 5, deixa 28% de folga, e acima de 7 o nó da subestação já não cabe no
+*slotframe*. A tabela completa, com 1 a 6, 10 e 20 *cells* e o Wi-SUN nas três taxas, está em
+[Resultados](../results.md#comparacao-de-redes-numero-de-cells-da-6tisch-e-wi-sun-fan).
 Para escolher a rede de um estudo, veja
 [Escolher a rede de comunicação](../how-to-guides/choose-network.md).

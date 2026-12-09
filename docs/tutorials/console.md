@@ -75,7 +75,7 @@ mesmo de uma execução pela linha de comando com as mesmas variáveis.
 ## Um estudo pelo console
 
 1. `c`, depois `4` (Rede entre agentes), escolha `1` (OMNeT++), o canal `1`
-   (6TiSCH com TSCH), mantenha 2 *cells*, malha e rádio, e volte com `v`.
+   (6TiSCH com TSCH), mantenha 5 *cells*, malha e rádio, e volte com `v`.
 2. `4` (Fluxo completo). Com a rede no laço do Mosaik, o fluxo leva cerca de
    4 minutos, 3 deles na co-simulação.
 3. `s` para o resumo e `f` para as figuras, em `output/Co_simulacao_completa/figuras/`.

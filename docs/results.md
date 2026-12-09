@@ -100,47 +100,50 @@ e 108, para as mesmas contagens de tensão.
 
 Com `NET_BACKEND=omnet`, o padrão, cada mensagem sai do simulador dos agentes
 pelo Mosaik, passa pelo simulador de comunicação e é levada pelo OMNeT++ através
-da rede 6TiSCH. O resultado elétrico é o mesmo da entrega ideal, com 42
-rodadas, 9 leituras acima de 1,03 pu, 28 abaixo de 0,97 e nenhuma fora da faixa
-A. Na
-execução de 02/12/2026, 5 das 2.987 mensagens se perderam, todas no enlace do
-prosumidor 652, o mais distante do concentrador, na coleta de medições da
-operação, e todas foram recuperadas pela retransmissão. Nenhuma se perdeu na
-negociação. O despacho da programação acordada, por FIPA-Subscribe, faz parte do
-tráfego, já que o DSO publica ao concentrador, que publica aos 10 prosumidores,
-e as confirmações retornam pelo mesmo caminho.
+da rede 6TiSCH, com 5 *cells* por enlace. O resultado elétrico é o mesmo da
+entrega ideal, com 42 rodadas, 9 leituras acima de 1,03 pu, 28 abaixo de 0,97 e
+nenhuma fora da faixa A. Na execução de 07/12/2026, 8 das 2.991 mensagens se
+perderam, todas no enlace do prosumidor 652, o mais distante do concentrador,
+na coleta de medições do primeiro ciclo da operação, e todas foram recuperadas
+pela retransmissão. Nenhuma se perdeu na negociação. O despacho da programação
+acordada, por FIPA-Subscribe, faz parte do tráfego, já que o DSO publica ao
+concentrador, que publica aos 10 prosumidores, e as confirmações retornam pelo
+mesmo caminho.
 
 Na negociação, as mensagens do DSO, do concentrador e do agente de mercado com
-λ e programação por porta têm de 20 a 34 kB, e o ciclo 3
-de cada rodada gastou de 472 a 541 s de rede, acima do orçamento de 300 s em
-todas as 42 rodadas. Somadas, são 5,8 h de rede até a convergência da
-negociação do dia seguinte, e com o critério de parada absoluto, que exigia 66
-rodadas, eram 9,1 h. Na fase de operação, com uma rodada por janela, o ciclo
-fica em 22 s.
+λ e programação por porta têm de 11 a 34 kB, e o ciclo 3 de cada rodada gastou
+de 190 a 216 s de rede, dentro do orçamento de 300 s em todas as 42 rodadas.
+Somadas, são 2,3 h de rede até a convergência da negociação do dia seguinte. O
+despacho mais lento, o da barra 634, levou 470 s. Na fase de operação as
+mensagens têm mediana de 48 bytes e chegam em até 12 s.
 
 ### De onde vem esse tempo
 
-O atraso corresponde ao que o escalonamento TSCH prevê. Com 2 *cells* por
+O atraso corresponde ao que o escalonamento TSCH prevê. Com 5 *cells* por
 enlace num *slotframe* de 4,04 s, um enlace transmite um quadro de 127 bytes a
-cada 2,02 s (cerca de 63 B/s), e uma mensagem de 24 kB, com 190 quadros, leva
-384 s num salto, que é a mediana medida. O backend `lossy` transmite a 50 kbps
-contínuos, cem vezes mais, e por isso não serve de comparação direta.
+cada 0,81 s (cerca de 157 B/s), e uma mensagem de 24 kB, com 190 quadros, leva
+154 s num salto, que é a mediana medida. O backend `lossy` transmite a 50 kbps
+contínuos, cerca de quarenta vezes mais, e por isso não serve de comparação
+direta. A escolha das 5 *cells* está em
+[Quantas cells por enlace](explanation/communication-network.md#quantas-cells-por-enlace).
 
-Duas variações (por fase, quatro fios, 02/12/2026) separam o efeito do rádio do
+Duas variações (por fase, quatro fios, 07/12/2026) separam o efeito do rádio do
 efeito do caso, e nas duas o resultado elétrico é idêntico ao da entrega ideal.
 
-| Variação | Ciclo 3 por rodada | Co-simulação |
-|---|---|---|
-| 6TiSCH, padrão | 472 a 541 s | 3 min |
-| subestação por cabo (`TSCC_SUBESTACAO=cabo`) | 1 ms | 2,5 min |
-| tamanhos declarados da referência (`NET_MESSAGE_SIZE=declarado`) | 19 a 26 s | 4 min |
+| Variação | Ciclo 3 por rodada | Despacho, maior atraso | Co-simulação |
+|---|---|---|---|
+| 6TiSCH, padrão (5 *cells*) | 190 a 216 s | 470 s | 3,5 min |
+| subestação por cabo (`TSCC_SUBESTACAO=cabo`) | 1 ms | 318 s | 2,5 min |
+| 2 *cells* e tamanhos declarados da referência (`NET_MESSAGE_SIZE=declarado`) | 19 a 26 s | | 4 min |
 
 No IEEE 13 o concentrador fica no transformador da subestação, na mesma
 coordenada do DSO e do agente de mercado, e todo o tráfego dos ciclos 2 e 3
 acontece entre esses três. A configuração padrão mantém essa troca pelo rádio,
 como na tese. Com a subestação por cabo, a mensagem mais lenta que resta no
 rádio é o despacho, porque o concentrador envia a cada prosumidor a programação
-inteira (24 kB, até 779 s), embora cada um use só as próprias portas.
+inteira (24 kB), embora cada um use só as próprias portas. Com os tamanhos que a
+referência declarava, de 1.000 a 1.500 bytes, até 2 *cells* bastam, e o que pede
+mais *cells* é o tamanho real das mensagens da negociação por fase.
 
 Com o backend `lossy` a 1% e 5% de perda (e `MARKET_ROUND_TIMEOUT=3`), a
 negociação converge nas mesmas 42 rodadas, com 3 e 18 retransmissões, e o
@@ -149,41 +152,54 @@ já corrigida, em que a primeira troca da verificação de operação (AM para A
 não era retransmitida, de modo que, com 5% de perda, 8 das 95 janelas ficavam
 sem correção.
 
-### Comparação de redes: 6TiSCH com mais cells e Wi-SUN FAN
+### Comparação de redes: número de cells da 6TiSCH e Wi-SUN FAN
 
-A comparação usa o mesmo cenário (por fase, quatro fios, 22/10/2026) e o mesmo
-rádio da tese (IEEE 802.15.4g a 0 dBm, mesmo modelo de propagação e mesma regra
-de enlace). Em todas as linhas a negociação converge em 42 rodadas, sem perda
-nem retransmissão, e o resultado elétrico é idêntico ao da entrega ideal, tensão
-a tensão.
+A comparação usa o mesmo cenário (por fase, quatro fios, 07/12/2026, semente 0,
+62 enlaces) e o mesmo rádio da tese (IEEE 802.15.4g a 0 dBm, mesmo modelo de
+propagação e mesma regra de enlace). Em todas as linhas que fecham, a
+negociação converge em 42 rodadas e o resultado elétrico é idêntico ao da entrega
+ideal, tensão a tensão. Na 6TiSCH e no Wi-SUN a 50 kbps não há perda na
+negociação, e as perdas da tabela, todas da operação, são recuperadas pelo
+reenvio. O Wi-SUN a 150 kbps tem perdas também na negociação, descritas abaixo.
 
-| Rede (`TSCC_CANAL`, parâmetro) | Ciclo 3 por rodada | Rodadas acima de 300 s | Rede somada na negociação | Despacho, maior atraso | Ciclo 3 na operação | Co-simulação |
-|---|---|---|---|---|---|---|
-| 6TiSCH, 1 *cell* | 945 a 1.081 s | 42 | 11,6 h | 1.550 s | 44 s | 33 min |
-| 6TiSCH, 2 *cells* (padrão) | 474 a 541 s | 42 | 5,8 h | 779 s | 24 s | 17 min |
-| 6TiSCH, 5 *cells* | 192 a 218 s | 0 | 2,3 h | 316 s | 12 s | 8 min |
-| 6TiSCH, 10 *cells* | 97 a 110 s | 0 | 1,2 h | 161 s | 8 s | 5 min |
-| 6TiSCH, 20 *cells* | 50 a 56 s | 0 | 0,6 h | 84 s | 6 s | 3 min |
-| Wi-SUN FAN, 50 kbps | 5 a 6 s | 0 | 4 min | 8 s | 0,4 s | 1,2 min |
-| Wi-SUN FAN, 150 kbps | 2 s | 0 | 1 min | 4,5 s | 0,2 s | 1 min |
-| Wi-SUN FAN, 300 kbps | não converge | | | | | |
-
-A última coluna é de quando o atraso de rede ainda virava espera em relógio
-real, comprimida por `NET_TIME_SCALE`. Com a rede no laço do Mosaik, a
-co-simulação com a 6TiSCH padrão leva 3 min, e com o Wi-SUN a 50 kbps, 2,5 min.
+| Rede (`TSCC_CANAL`, parâmetro) | Ciclo 3 por rodada | Rodadas acima de 300 s | Rede somada na negociação | Despacho, maior atraso | Operação, maior atraso | Perdas | Co-simulação |
+|---|---|---|---|---|---|---|---|
+| 6TiSCH, 1 *cell* | 945 a 1.080 s | 42 | 11,6 h | 2.319 s | 44 s | 9 | 3,8 min |
+| 6TiSCH, 2 *cells* | 472 a 541 s | 42 | 5,8 h | 1.168 s | 24 s | 5 | 2,7 min |
+| 6TiSCH, 3 *cells* | 315 a 361 s | 42 | 3,9 h | 781 s | 17 s | 5 | 2,8 min |
+| 6TiSCH, 4 *cells* | 237 a 271 s | 0 | 2,9 h | 585 s | 14 s | 8 | 3,5 min |
+| 6TiSCH, 5 *cells* (padrão) | 190 a 216 s | 0 | 2,3 h | 470 s | 12 s | 8 | 3,5 min |
+| 6TiSCH, 6 *cells* | 161 a 183 s | 0 | 2,0 h | 392 s | 12 s | 5 | 2,8 min |
+| 6TiSCH, 10 *cells* (acima do teto) | 96 a 108 s | 0 | 1,2 h | 237 s | 12 s | 5 | 2,8 min |
+| 6TiSCH, 20 *cells* (acima do teto) | 49 a 55 s | 0 | 0,6 h | 123 s | 11 s | 8 | 3,5 min |
+| Wi-SUN FAN, 50 kbps | 5,3 a 5,9 s | 0 | 4 min | 12,5 s | 1,1 s | 3 | 2,2 min |
+| Wi-SUN FAN, 150 kbps (`MARKET_ROUND_TIMEOUT=5`) | 1,8 a 2,1 s | 0 | 1,3 min | 4,8 s | 0,5 s | 395 | 27 min |
+| Wi-SUN FAN, 300 kbps | não fecha | | | | | | |
 
 - Na 6TiSCH o tempo cai na proporção do número de *cells*, como o cálculo
-  prevê, e o ciclo 3 fica dentro do orçamento a partir de 4 ou 5 *cells* por
-  enlace.
+  prevê, e o ciclo 3 fica dentro do orçamento a partir de 4 *cells* por enlace.
+- Acima de 7 *cells* o concentrador, com 7 vizinhos e tráfego nos dois
+  sentidos, precisaria de mais *timeslots* do que os 101 do *slotframe*. O
+  modelo não verifica esse limite, e por isso 10 ou 20 *cells* dariam tempos
+  menores que nenhuma rede real alcançaria. A conta está em
+  [Quantas cells por enlace](explanation/communication-network.md#quantas-cells-por-enlace).
 - O Wi-SUN a 50 kbps, com o mesmo rádio da tese, fica duas ordens de grandeza
   abaixo, porque transmite assim que o meio está livre, sem esperar uma *cell*, e
   em quadros de 1.280 bytes.
-- A 300 kbps a sensibilidade cai 7,8 dB, a rede fica com 51 enlaces (contra 74),
-  e a ligação da subestação ao resto do alimentador passa a depender de enlaces
-  com PER de 0,81 por quadro de 1.280 bytes. Mensagens de 24 kB não chegam ao
-  destino, o concentrador esgota as retentativas e alguns prosumidores entram com
-  programação nula. Uma taxa maior só ajuda enquanto o alcance do rádio ainda
-  cobre o alimentador.
+- A 150 kbps a rede cai para 50 enlaces, e o enlace entre a subestação e a
+  barra 632 perde 15% dos quadros de 127 bytes, cerca de 80% dos de 1.280. A
+  negociação converge, mas 395 das 3.504 mensagens se perdem (11%), quase todas
+  com os prosumidores 632 e 675. O reenvio recupera as demais, menos as duas
+  assinaturas do despacho desses prosumidores (a FIPA-Subscribe não tem reenvio)
+  e uma proposta da operação, que entra como nula. O resultado elétrico não muda
+  porque o circuito recebe a programação acordada pelo mercado, independentemente
+  do que chega a cada prosumidor.
+- A 300 kbps (38 enlaces) a rede não fecha o laço do mercado. A negociação
+  converge, mas três assinaturas do despacho se perdem, só 7 dos 10 prosumidores
+  recebem a programação, o despacho termina no tempo limite e, na operação, o
+  concentrador esgota as tentativas e programações entram como nulas. Na
+  execução de 22/10/2026, com outro sorteio da topologia, também não fechava.
+  Uma taxa maior só ajuda enquanto o alcance do rádio ainda cobre o alimentador.
 - Os dois modelos não representam a disputa pelo meio entre mensagens. No Wi-SUN
   essa disputa existe (o concentrador tem um rádio só e enviaria os 10 despachos
   em sequência, cerca de 80 s no total), enquanto na 6TiSCH as *cells* são

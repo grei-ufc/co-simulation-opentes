@@ -63,11 +63,12 @@ canal_indice() {   # $1 = identificador; devolve o indice em CANAIS (0 se descon
 
 padroes() {
     MARKET_FASE=1; MARKET_DISPOSITIVO=independente; MARKET_REGULADOR=previsao
-    # A rede do projeto: o OMNeT++ do TSCC, com o 6TiSCH com TSCH (2 cells por
-    # enlace), em malha e com a subestacao pelo radio, a configuracao da tese.
+    # A rede do projeto: o OMNeT++ do TSCC, com o 6TiSCH com TSCH (5 cells por
+    # enlace, o dimensionamento pelo orcamento de 300 s), em malha e com a
+    # subestacao pelo radio.
     NET_BACKEND=omnet; NET_TIME_SCALE=0.02; NET_DROP_PROBABILITY=0.0
     TSCC_CANAL=Link_6TiSCH_TSCH; TSCC_TOPOLOGIA=malha; TSCC_SUBESTACAO=radio
-    TISCH_CELLS=2; TISCH_RATE_BPS=50000
+    TISCH_CELLS=5; TISCH_RATE_BPS=50000
     MARKET_CRITERIO=relativo; MARKET_EPS_REL=1e-3; MARKET_EPS=1e-3
     MARKET_SCENARIOS=1
     # Grava tambem output/compactados/<pasta>.zip ao fim de cada comando.
@@ -437,8 +438,9 @@ escolher_rede_projeto() {
     case "$TSCC_CANAL" in
         Link_6TiSCH_TSCH)
             nota "Cada cell leva um quadro de 127 bytes a cada slotframe de 4,04 s. A tese"
-            nota "não informa o número, e 2 é a calibração com os tempos dela. Com 2 cells,"
-            nota "o ciclo 3 passa dos 300 s em todas as rodadas, e com 5 ou mais fica dentro."
+            nota "não informa o número. O padrão, 5, é o menor com folga nos 300 s do ciclo 3"
+            nota "(com 2 ou 3 ele estoura). Acima de 7, o nó da subestação não cabe nos 101"
+            nota "timeslots do slotframe, e o modelo, que não verifica isso, fica otimista."
             perguntar "Cells por enlace, de 1 a 20" "$TISCH_CELLS"
             TISCH_CELLS=$(inteiro_em "$RESPOSTA" 1 20 "$TISCH_CELLS") ;;
         Link_WiSUN_FAN)
