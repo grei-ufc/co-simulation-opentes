@@ -1023,7 +1023,7 @@
   <a href="#o-mercado-sem-agentes-nem-mosaik" class="md-nav__link">
     <span class="md-ellipsis">
       
-        O mercado, sem agentes nem mosaik
+        O mercado, sem agentes nem Mosaik
       
     </span>
   </a>
@@ -1034,7 +1034,7 @@
   <a href="#os-agentes-sem-mosaik" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Os agentes, sem mosaik
+        Os agentes, sem Mosaik
       
     </span>
   </a>
@@ -1053,10 +1053,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#o-servidor-de-rede" class="md-nav__link">
+  <a href="#o-omnet" class="md-nav__link">
     <span class="md-ellipsis">
       
-        O servidor de rede
+        O OMNeT++
       
     </span>
   </a>
@@ -1443,7 +1443,7 @@
   <span class="md-ellipsis">
     
   
-    Rede elétrica (grid-opentes)
+    Rede elétrica (tsre-der-opentes)
   
 
     
@@ -1471,7 +1471,7 @@
   <span class="md-ellipsis">
     
   
-    Agentes (pade-opentes)
+    Agentes (tteso-agents-opentes)
   
 
     
@@ -1508,6 +1508,8 @@
   
     
     
+      
+        
       
         
       
@@ -1579,6 +1581,34 @@
     
   
     A plataforma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../explanation/repositories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organização dos repositórios
   
 
     
@@ -1944,7 +1974,7 @@
   <a href="#o-mercado-sem-agentes-nem-mosaik" class="md-nav__link">
     <span class="md-ellipsis">
       
-        O mercado, sem agentes nem mosaik
+        O mercado, sem agentes nem Mosaik
       
     </span>
   </a>
@@ -1955,7 +1985,7 @@
   <a href="#os-agentes-sem-mosaik" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Os agentes, sem mosaik
+        Os agentes, sem Mosaik
       
     </span>
   </a>
@@ -1974,10 +2004,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#o-servidor-de-rede" class="md-nav__link">
+  <a href="#o-omnet" class="md-nav__link">
     <span class="md-ellipsis">
       
-        O servidor de rede
+        O OMNeT++
       
     </span>
   </a>
@@ -2064,37 +2094,42 @@
 
 
 <h1 id="rodar-um-simulador-sozinho">Rodar um simulador sozinho<a class="headerlink" href="#rodar-um-simulador-sozinho" title="Permanent link">&para;</a></h1>
-<p>O <code>run.sh</code> sobe os contêineres juntos e na ordem certa. Para testar ou estudar
-uma parte, cada uma também roda isolada.</p>
-<h2 id="o-mercado-sem-agentes-nem-mosaik">O mercado, sem agentes nem mosaik<a class="headerlink" href="#o-mercado-sem-agentes-nem-mosaik" title="Permanent link">&para;</a></h2>
+<p>O <code>run.sh</code> sobe os contêineres juntos e na ordem necessária. Para testar ou
+estudar uma parte, cada uma também pode ser executada isolada.</p>
+<h2 id="o-mercado-sem-agentes-nem-mosaik">O mercado, sem agentes nem Mosaik<a class="headerlink" href="#o-mercado-sem-agentes-nem-mosaik" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>./run.sh<span class="w"> </span>centralizado
 </span></code></pre></div>
-<p>A decomposição dual num laço único, na imagem <code>opentes/pade</code>. Fora do Docker, o
+<p>O comando executa a decomposição dual num laço único, na imagem <code>opentes/pade</code>. Fora do Docker, o
 mesmo pacote está no
 <a href="https://grei-ufc.github.io/tteso-market-opentes/">tteso-market-opentes</a>, com o
 caso embutido.</p>
-<h2 id="os-agentes-sem-mosaik">Os agentes, sem mosaik<a class="headerlink" href="#os-agentes-sem-mosaik" title="Permanent link">&para;</a></h2>
+<h2 id="os-agentes-sem-mosaik">Os agentes, sem Mosaik<a class="headerlink" href="#os-agentes-sem-mosaik" title="Permanent link">&para;</a></h2>
 <p>A negociação entre os agentes PADE, sem OpenDSS nem OMNeT++, está no
 <a href="https://grei-ufc.github.io/tteso-agents-opentes/">tteso-agents-opentes</a>
 (<code>agentes/negociacao_isolada.py</code>).</p>
 <h2 id="um-exemplo-do-pade">Um exemplo do PADE<a class="headerlink" href="#um-exemplo-do-pade" title="Permanent link">&para;</a></h2>
-<p>A imagem <code>opentes/pade</code> traz o PADE 3.0 com os exemplos:</p>
+<p>A imagem <code>opentes/pade</code> traz o PADE 3.0 (o pacote <code>pade-agents</code> do PyPI) com os
+exemplos do próprio pacote.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>build<span class="w"> </span>pade
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-w<span class="w"> </span>/opt/pade/pade/tests/agent_example_4<span class="w"> </span>opentes/pade:local<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-w<span class="w"> </span>/usr/local/lib/python3.12/site-packages/pade/tests/agent_example_4<span class="w"> </span>opentes/pade:local<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>pade<span class="w"> </span>start-runtime<span class="w"> </span>--username<span class="w"> </span>pade_user<span class="w"> </span>--password<span class="w"> </span><span class="m">12345</span><span class="w"> </span>--port<span class="w"> </span><span class="m">24000</span><span class="w"> </span>agent_example_4_updated.py
 </span></code></pre></div>
 <p>O <code>start-runtime</code> sobe o AMS, o Sniffer e o script dos agentes, e grava a sessão
-em <code>logs/</code>. A lista dos exemplos está no README de <code>simulators/pade-opentes/</code>.</p>
-<h2 id="o-servidor-de-rede">O servidor de rede<a class="headerlink" href="#o-servidor-de-rede" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>comm<span class="w">      </span><span class="c1"># a primeira vez compila e leva alguns minutos</span>
+em <code>logs/</code>. As versões comentadas dos exemplos, com o registro da migração para
+o PADE 3.0, estão na branch <code>main</code> do
+<a href="https://github.com/grei-ufc/tteso-agents-opentes">tteso-agents-opentes</a>
+(<code>exemplos/</code>).</p>
+<h2 id="o-omnet">O OMNeT++<a class="headerlink" href="#o-omnet" title="Permanent link">&para;</a></h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>omnet<span class="w">     </span><span class="c1"># a primeira vez compila e leva alguns minutos</span>
 </span></code></pre></div>
-<p>O servidor anuncia <code>[6TiSCH] pronto</code> no log quando aceita consultas, na porta
-5556, e fica esperando.</p>
+<p>O OMNeT++ escreve <code>[TSCC] pronto</code> no log quando passa a aceitar consultas, na
+porta 5556, e fica aguardando. Fora do laço do Mosaik, ele responde a qualquer cliente
+ZeroMQ no contrato de <code>teams/tscc-com-opentes/docs/INTEGRACAO_OPENTES.md</code>.</p>
 <h2 id="o-grid">O grid<a class="headerlink" href="#o-grid" title="Permanent link">&para;</a></h2>
 <p>O caso e as matrizes rodam pela imagem do grid, como em
 <a href="../regenerate-case/#passo-a-passo-pela-imagem-do-grid">Regenerar o caso</a>. O
-simulador em si (<code>opendss_simulator.py --remote</code>) só faz sentido com o mosaik do
-outro lado, e aceita uma única conexão.</p>
+simulador em si (<code>simulators.opendss.api_opendss --remote</code>, do TSRE) só funciona
+conectado ao Mosaik, e aceita uma única conexão.</p>
 
 
 
@@ -2115,7 +2150,7 @@ outro lado, e aceita uma única conexão.</p>
     <span class="md-icon" title="Última atualização">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="10 de novembro de 2026 21:58:15 UTC">10 de novembro de 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2 de dezembro de 2026 22:26:38 UTC">2 de dezembro de 2026</span>
   </span>
 
     

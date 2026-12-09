@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://grei-ufc.github.io/co-simulation-opentes/explanation/ieee13-case/">
       
       
-        <link rel="prev" href="../architecture/">
+        <link rel="prev" href="../repositories/">
       
       
         <link rel="next" href="../market-model/">
@@ -1338,7 +1338,7 @@
   <span class="md-ellipsis">
     
   
-    Rede elétrica (grid-opentes)
+    Rede elétrica (tsre-der-opentes)
   
 
     
@@ -1366,7 +1366,7 @@
   <span class="md-ellipsis">
     
   
-    Agentes (pade-opentes)
+    Agentes (tteso-agents-opentes)
   
 
     
@@ -1405,6 +1405,8 @@
   
     
     
+      
+        
       
         
       
@@ -1477,6 +1479,34 @@
     
   
     A plataforma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repositories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organização dos repositórios
   
 
     
@@ -2109,11 +2139,10 @@
 
 <h1 id="o-caso-ieee-13">O caso IEEE 13<a class="headerlink" href="#o-caso-ieee-13" title="Permanent link">&para;</a></h1>
 <p>O caso de estudo é o <em>IEEE 13 Node Test Feeder</em> (Distribution System Analysis
-Subcommittee): um alimentador de 4,16 kV, curto, carregado e desequilibrado de
+Subcommittee), um alimentador de 4,16 kV curto, carregado e desequilibrado de
 propósito, com barras mono, bi e trifásicas. Ele fica em
-<code>simulators/grid-opentes/src/data/13Bus/</code> e é <strong>gerado</strong>, e não escrito à mão,
-por <code>gen_ieee13_market.py</code> (ou <code>./run.sh caso</code>), que lê a topologia do circuito
-oficial já compilado.</p>
+<code>teams/tsre-der-opentes/data/13Bus/</code> e é gerado pelo <code>gen_ieee13_market.py</code> (ou
+<code>./run.sh caso</code>), que lê a topologia do circuito oficial já compilado.</p>
 <pre class="mermaid"><code>flowchart TB
     S[650&lt;br/&gt;subestação 115/4,16 kV] --&gt; R[rg60&lt;br/&gt;3 reguladores monofásicos]
     R --&gt; 632
@@ -2142,7 +2171,7 @@ máximo de 0,00134 pu, nas 33 medidas de fase da tabela oficial.</p>
 <tr>
 <td>cargas</td>
 <td>uma carga <code>Load_&lt;barra&gt;</code> por barra, nas mesmas fases e ligação da oficial, modelo de potência constante</td>
-<td>a interface do mercado escreve uma carga por barra; a restrição do DSO é linearizada com potência constante</td>
+<td>a interface do mercado escreve uma carga por barra, e a restrição do DSO é linearizada com potência constante</td>
 </tr>
 <tr>
 <td>geração fotovoltaica</td>
@@ -2152,7 +2181,7 @@ máximo de 0,00134 pu, nas 33 medidas de fase da tabela oficial.</p>
 <tr>
 <td>armazenamento</td>
 <td>portas monofásicas <code>Port_&lt;barra&gt;_&lt;fase&gt;</code>, com potência zero</td>
-<td>o despacho por fase escreve nelas; com zero, o circuito resolve exatamente igual</td>
+<td>o despacho por fase escreve nelas, e com potência zero o fluxo de potência não se altera</td>
 </tr>
 <tr>
 <td>regulador</td>
@@ -2175,29 +2204,30 @@ máximo de 0,00134 pu, nas 33 medidas de fase da tabela oficial.</p>
 <td><code>scenario_pool.npz</code>, para o modelo estocástico do prosumidor e a demanda realizada</td>
 </tr>
 <tr>
-<td>rádio</td>
+<td>posições</td>
 <td>posições dos agentes com a direção do desenho e o comprimento real de cada linha</td>
-<td><code>nodes_xy.csv</code>, para a rede 6TiSCH</td>
+<td><code>nodes_xy.csv</code>, para a topologia da rede de comunicação</td>
 </tr>
 </tbody>
 </table>
-<p>A faixa de tensão do mercado é <strong>0,97 a 1,03 pu</strong>, mais estreita que a ANSI C84.1
-Range A (0,95 a 1,05 pu) do alimentador; ela aperta a restrição de sobretensão,
-que é o fenômeno que se quer precificar. As barras <code>650</code> e <code>rg60</code> ficam fora da
-restrição do DSO: são terminais internos da subestação, e nenhuma injeção do
-mercado as move (sensibilidade de 0,05 µpu/kW, três ordens abaixo de uma barra
-de carga).</p>
+<p>A faixa de tensão do mercado é de 0,97 a 1,03 pu, mais estreita que a faixa A da
+ANSI C84.1 (0,95 a 1,05 pu) do alimentador, a fim de restringir mais a
+sobretensão, que é o fenômeno a precificar. As barras <code>650</code> e <code>rg60</code> ficam fora
+da restrição do DSO por serem terminais internos da subestação, cuja tensão
+nenhuma injeção do mercado altera (sensibilidade de 0,05 µpu/kW, três ordens de
+grandeza abaixo de uma barra de carga).</p>
 <h2 id="os-agentes">Os agentes<a class="headerlink" href="#os-agentes" title="Permanent link">&para;</a></h2>
-<p>Dez prosumidores (as barras com carga ou geração: 611, 632, 634, 645, 646, 652,
-670, 671, 675 e 692), um concentrador, que é a cabeceira do alimentador porque há
-um único transformador de distribuição, o DSO e o agente de mercado. A restrição
+<p>O caso tem dez prosumidores (as barras com carga ou geração, 611, 632, 634, 645,
+646, 652, 670, 671, 675 e 692), um concentrador, que fica na cabeceira do
+alimentador porque há um único transformador de distribuição, o DSO e o agente de
+mercado. A restrição
 de carregamento da Eq. 6.28 passa a limitar o alimentador inteiro, em 4.500 kW.</p>
 <h2 id="o-armazenamento">O armazenamento<a class="headerlink" href="#o-armazenamento" title="Permanent link">&para;</a></h2>
 <p>O alimentador tem 3.390 kW de pico de carga e 4.030 kW de pico de geração, com o
-PV1 sozinho pondo 5 MW de placa numa derivação bifásica cuja carga é 230 kW. O
-armazenamento foi dimensionado contra a geração: para cada intervalo, a menor
-injeção total que mantém todas as barras dentro da faixa somou 4.226 kW e 6,3 MWh.
-A alocação é de 1,27 vez isso:</p>
+PV1 sozinho com 5 MW de placa numa derivação bifásica cuja carga é 230 kW. O
+armazenamento foi dimensionado pela geração, a partir da menor injeção total que
+mantém todas as barras dentro da faixa em cada intervalo, que somou 4.226 kW e
+6,3 MWh, e a alocação adotada é 1,27 vez esse valor.</p>
 <table>
 <thead>
 <tr>
@@ -2208,11 +2238,11 @@ A alocação é de 1,27 vez isso:</p>
 <tbody>
 <tr>
 <td>de rede (despachado pelo DSO)</td>
-<td>646: 800 kW, 645: 550, 634: 550, 652: 500</td>
+<td>646 com 800 kW, 645 com 550, 634 com 550, 652 com 500</td>
 </tr>
 <tr>
 <td>de prosumidor</td>
-<td>671: 500, 675: 500, 670: 450, 611: 300, 632: 300, 646: 200, 634: 200, 692: 200, 645: 150, 652: 150</td>
+<td>671 com 500, 675 com 500, 670 com 450, 611 com 300, 632 com 300, 646 com 200, 634 com 200, 692 com 200, 645 com 150, 652 com 150</td>
 </tr>
 </tbody>
 </table>
@@ -2220,27 +2250,27 @@ A alocação é de 1,27 vez isso:</p>
 dimensionamento foi feito com a tensão média por barra, e a análise por fase o
 confirmou factível para o caso como está montado.</p>
 <h2 id="as-decisoes-medidas">As decisões medidas<a class="headerlink" href="#as-decisoes-medidas" title="Permanent link">&para;</a></h2>
-<p>O caso foi montado a partir de medições sobre o próprio circuito, e não de regra
-de bolso. Os scripts que as produziram respondiam a uma pergunta cada um e
-saíram do repositório depois que a resposta foi incorporada ao gerador e ao
-mercado; estão na tag <code>antes-da-limpeza</code>, em <code>estudos/ieee13/</code>.</p>
+<p>O caso foi montado a partir de medições sobre o próprio circuito. Cada script
+que as produziu respondia a uma pergunta e saiu do repositório depois que a
+resposta foi incorporada ao gerador e ao mercado. Eles estão na tag
+<code>antes-da-limpeza</code>, em <code>estudos/ieee13/</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">O regulador</label><label for="__tabbed_1_2">O armazenamento</label><label for="__tabbed_1_3">O reativo da demanda</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<p>Três configurações ao longo do dia: derivações travadas nos valores
-publicados deixam 51,4% das leituras fora da ANSI Range A, porque são uma
-fotografia do pico de carga; travadas pela inicialização, 11,0%; com o ajuste
-oficial e derivações livres, 3,7%. O caso usa o <strong>ajuste oficial</strong>, e o
-mercado fixa as derivações pelo ponto da previsão (ver
+<p>Das três configurações comparadas ao longo do dia, a de derivações fixas
+nos valores publicados, que correspondem ao pico de carga, deixa 51,4% das
+leituras fora da faixa A da ANSI. Fixas no valor da inicialização,
+são 11,0%, e com o ajuste oficial e derivações livres, 3,7%. O caso usa o
+ajuste oficial, e o mercado fixa as derivações pelo ponto da previsão (ver
 <a href="../market-model/">O modelo de mercado</a>).</p>
 </div>
 <div class="tabbed-block">
 <p>Para cada um dos 96 intervalos, a menor injeção total que mantém todas as
 barras dentro da faixa, pela matriz de sensibilidade do caso, soma
-<strong>4.226 kW e 6,3 MWh</strong>, concentrada nas barras onde o fotovoltaico excede a
-carga local. A alocação adotada é <strong>5.350 kW em 14 bancos</strong>, e zera a
-violação do dia, o que um limite uniforme por barra só faz a partir de
-600 kW:</p>
+4.226 kW e 6,3 MWh, concentrada nas barras onde o fotovoltaico excede a
+carga local. A alocação adotada, de 5.350 kW em 14 bancos, elimina a
+violação do dia, o que um limite uniforme por barra só consegue a partir de
+600 kW.</p>
 <table>
 <thead>
 <tr>
@@ -2258,15 +2288,15 @@ violação do dia, o que um limite uniforme por barra só faz a partir de
 <td>6,12 mpu</td>
 </tr>
 <tr>
-<td><strong>600 kW</strong></td>
-<td><strong>0, factível</strong></td>
+<td>600 kW</td>
+<td>0, factível</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="tabbed-block">
 <p>A convenção do mercado é <code>kvar = kW · tan(acos 0,9)</code> sobre a demanda
-<strong>líquida</strong>. Quando a barra exporta, isso faz o PV injetar reativo, o que um
+líquida. Quando a barra exporta, isso faz o PV injetar reativo, o que um
 inversor com fator de potência unitário não faz. No pior intervalo, 22 dos
 49 mpu de excesso de tensão da barra 652 vêm dessa convenção.</p>
 </div>
@@ -2335,13 +2365,13 @@ inversor com fator de potência unitário não faz. No pior intervalo, 22 dos
 </tbody>
 </table>
 <p>São 22 portas. As do armazenamento de rede são as das barras 634, 645, 646 e 652.
-Mesmo onde a carga é em triângulo, a porta é fase-neutro: é como se liga um
+Mesmo onde a carga é em triângulo, a porta é fase-neutro, que é a ligação de um
 inversor de quatro fios.</p>
 <h2 id="o-que-a-representacao-atual-simplifica">O que a representação atual simplifica<a class="headerlink" href="#o-que-a-representacao-atual-simplifica" title="Permanent link">&para;</a></h2>
-<p>A conversão tem uma carga por barra, equilibrada entre as fases dela. Três
-consequências, todas medidas:</p>
+<p>A conversão tem uma carga por barra, equilibrada entre as fases dela, o que tem
+três consequências medidas.</p>
 <ol>
-<li>Em 634, 670 e 675 o desequilíbrio <strong>entre fases</strong> da carga oficial se perde
+<li>Em 634, 670 e 675 o desequilíbrio entre fases da carga oficial se perde
    (a 675, por exemplo, tem 485, 68 e 290 kW nas fases A, B e C, e cada uma com
    curva diária própria).</li>
 <li>O PV4 está fisicamente na fase C da barra 645 e entra na fase B, que é a da
@@ -2351,12 +2381,12 @@ consequências, todas medidas:</p>
 </ol>
 <p>Com as cargas e os PV nas fases físicas, o caso base passa de 287 para 677 pontos
 (barra-fase-intervalo) acima de 1,03 pu, e de 0 para 602 abaixo de 0,97 pu, no
-mesmo dia: a fase B chega a 1,12 pu enquanto a A cai a 0,92. Nessa representação,
-o armazenamento atual não basta para nenhuma formulação; só a por fase com
-inversor de quatro fios fica factível, e com 1,88 vez o armazenamento. Uma
-formulação por barra, ou com inversor equilibrado, não fecha em tamanho nenhum,
-porque nenhuma injeção igual nas três fases sobe a fase A e baixa a B ao mesmo
-tempo.</p>
+mesmo dia, com a fase B em 1,12 pu enquanto a A cai a 0,92. Nessa representação,
+o armazenamento atual não basta para nenhuma formulação. Só a formulação por fase
+com inversor de quatro fios fica factível, e com 1,88 vez o armazenamento. Uma
+formulação por barra, ou com inversor equilibrado, não é factível com nenhum
+dimensionamento, porque nenhuma injeção igual nas três fases eleva a tensão da
+fase A e reduz a da B ao mesmo tempo.</p>
 <p>Reconstruir o caso com as fases físicas é o próximo passo natural, e exige
 redimensionar o armazenamento.</p>
 
@@ -2379,7 +2409,7 @@ redimensionar o armazenamento.</p>
     <span class="md-icon" title="Última atualização">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="14 de outubro de 2026 23:03:52 UTC">14 de outubro de 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2 de dezembro de 2026 22:26:38 UTC">2 de dezembro de 2026</span>
   </span>
 
     
@@ -2417,7 +2447,7 @@ redimensionar o armazenamento.</p>
       <nav class="md-footer__inner md-grid" aria-label="Rodapé" >
         
           
-          <a href="../architecture/" class="md-footer__link md-footer__link--prev" aria-label="Anterior: A plataforma">
+          <a href="../repositories/" class="md-footer__link md-footer__link--prev" aria-label="Anterior: Organização dos repositórios">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2427,7 +2457,7 @@ redimensionar o armazenamento.</p>
                 Anterior
               </span>
               <div class="md-ellipsis">
-                A plataforma
+                Organização dos repositórios
               </div>
             </div>
           </a>

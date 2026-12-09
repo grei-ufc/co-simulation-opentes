@@ -1338,7 +1338,7 @@
   <span class="md-ellipsis">
     
   
-    Rede elétrica (grid-opentes)
+    Rede elétrica (tsre-der-opentes)
   
 
     
@@ -1366,7 +1366,7 @@
   <span class="md-ellipsis">
     
   
-    Agentes (pade-opentes)
+    Agentes (tteso-agents-opentes)
   
 
     
@@ -1403,6 +1403,8 @@
   
     
     
+      
+        
       
         
       
@@ -1474,6 +1476,34 @@
     
   
     A plataforma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../explanation/repositories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organização dos repositórios
   
 
     
@@ -2065,22 +2095,19 @@ demais repositórios do OpenTES, como o
 </span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  assets/grei-colors.css    a paleta do GREI
 </span></code></pre></div>
 <p>Uma página nova só aparece no menu depois de entrar no <code>nav</code> do <code>mkdocs.yml</code>.
-As páginas de <code>reference/api/</code> têm só o título e as diretivas <code>modulo</code>; o
+As páginas de <code>reference/api/</code> têm só o título e as diretivas <code>modulo</code>, e o
 conteúdo vem das docstrings, pelo mkdocstrings.</p>
 <h2 id="antes-de-enviar">Antes de enviar<a class="headerlink" href="#antes-de-enviar" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>uv<span class="w"> </span>run<span class="w"> </span>--group<span class="w"> </span>docs<span class="w"> </span>mkdocs<span class="w"> </span>build<span class="w"> </span>--strict
 </span></code></pre></div>
-<p>O <code>--strict</code> transforma qualquer aviso em erro: link quebrado, página fora do
-<code>nav</code>, módulo que a API não encontra. É o mesmo build que o CI roda em cada pull
-request.</p>
+<p>O <code>--strict</code> transforma qualquer aviso em erro, como um link quebrado, uma
+página fora do <code>nav</code> ou um módulo que a API não encontra. É o mesmo build que o
+CI executa em cada pull request.</p>
 <h2 id="publicacao">Publicação<a class="headerlink" href="#publicacao" title="Permanent link">&para;</a></h2>
-<p>O workflow <code>.github/workflows/ci.yml</code> tem dois jobs:</p>
-<ul>
-<li><code>docs</code>: o build com <code>--strict</code>, em todo push para <code>main</code> e em todo pull
-  request;</li>
-<li><code>deploy</code>: só em push para <code>main</code>, depois do <code>docs</code>, publica o site na branch
-  <code>gh-pages</code> com <code>mkdocs gh-deploy</code>.</li>
-</ul>
+<p>No workflow <code>.github/workflows/ci.yml</code>, o job <code>docs</code> faz o build com <code>--strict</code>
+em todo push para <code>main</code> e em todo pull request. O <code>deploy</code> roda só em
+push para <code>main</code>, depois do <code>docs</code>, e publica o site na branch <code>gh-pages</code> com
+<code>mkdocs gh-deploy</code>.</p>
 <p>O site fica em <a href="https://grei-ufc.github.io/co-simulation-opentes/">https://grei-ufc.github.io/co-simulation-opentes/</a>. Na primeira
 publicação, um administrador do repositório precisa ativar o GitHub Pages em
 <em>Settings → Pages</em>, com a fonte <em>Deploy from a branch</em>, branch <code>gh-pages</code>, pasta
@@ -2105,7 +2132,7 @@ publicação, um administrador do repositório precisa ativar o GitHub Pages em
     <span class="md-icon" title="Última atualização">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="10 de novembro de 2026 21:58:15 UTC">10 de novembro de 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2 de dezembro de 2026 22:26:38 UTC">2 de dezembro de 2026</span>
   </span>
 
     

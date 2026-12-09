@@ -1443,7 +1443,7 @@
   <span class="md-ellipsis">
     
   
-    Rede elétrica (grid-opentes)
+    Rede elétrica (tsre-der-opentes)
   
 
     
@@ -1471,7 +1471,7 @@
   <span class="md-ellipsis">
     
   
-    Agentes (pade-opentes)
+    Agentes (tteso-agents-opentes)
   
 
     
@@ -1508,6 +1508,8 @@
   
     
     
+      
+        
       
         
       
@@ -1579,6 +1581,34 @@
     
   
     A plataforma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../explanation/repositories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organização dos repositórios
   
 
     
@@ -2064,43 +2094,44 @@
 
 
 <h1 id="primeira-simulacao">Primeira Simulação<a class="headerlink" href="#primeira-simulacao" title="Permanent link">&para;</a></h1>
-<p>Este passo a passo roda o estudo completo do cenário padrão: análise por fase,
-inversor de quatro fios, regulador seguindo a previsão e entrega ideal das
-mensagens entre os agentes. Pressupõe a <a href="../installation/">Instalação</a> feita e o
+<p>Este passo a passo executa o estudo completo do cenário padrão, com análise por
+fase, inversor de quatro fios, regulador nas derivações da previsão e as
+mensagens entre os agentes pela rede do projeto (o OMNeT++ do TSCC, com o 6TiSCH
+com TSCH). Ele pressupõe a <a href="../installation/">Instalação</a> concluída e o
 <code>CPLEX_HOME</code> definido.</p>
 <h2 id="1-a-negociacao-centralizada">1. A negociação centralizada<a class="headerlink" href="#1-a-negociacao-centralizada" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>./run.sh<span class="w"> </span>centralizado
 </span></code></pre></div>
-<p>Roda a decomposição dual num laço único, sem agentes nem mosaik, e grava a
-liquidação. Leva cerca de um minuto. Na primeira vez, antes de começar, o
+<p>O comando executa a decomposição dual num laço único, sem agentes nem Mosaik, e
+grava a liquidação. Leva cerca de um minuto. Na primeira vez, antes de começar, o
 <code>run.sh</code> gera a matriz de sensibilidade por fase
-(<code>simulators/grid-opentes/src/data/13Bus/sensitivity_fase.npz</code>).</p>
-<p>O terminal mostra uma linha por rodada, com o desacordo entre concentrador e
-operador, o preço sombra máximo e a tensão mínima e máxima prevista. A última
-linha deve ser:</p>
+(<code>teams/tsre-der-opentes/data/13Bus/sensitivity_fase.npz</code>).</p>
+<p>O terminal mostra uma linha por rodada, com o desacordo entre o concentrador e o
+DSO, o preço sombra máximo e as tensões mínima e máxima previstas, e termina com
+a linha abaixo.</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>convergiu em 42 rodadas (|x-y|/Pmax = 9.05e-04 &lt;= 1e-03)
 </span></code></pre></div>
 <h2 id="2-a-co-simulacao">2. A co-simulação<a class="headerlink" href="#2-a-co-simulacao" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>./run.sh<span class="w"> </span>market
 </span></code></pre></div>
-<p>Sobe os contêineres na ordem certa e roda duas passadas sobre a mesma demanda
-realizada:</p>
-<ul>
-<li><strong>baseline</strong>: os prosumidores executam a programação que propuseram, sem
-  negociação;</li>
-<li><strong>negociado</strong>: os agentes negociam no primeiro passo do mosaik e, nos 96
-  passos de 15 minutos seguintes, o operador confere e corrige o desvio da
-  demanda realizada.</li>
-</ul>
-<p>Leva cerca de um minuto com a entrega ideal. Ao fim, <code>output/market/</code> tem
-<code>result_baseline.csv</code>, <code>result_negociado.csv</code> e <code>run.json</code>.</p>
+<p>O <code>run.sh</code> sobe os contêineres na ordem necessária e executa duas passadas
+sobre a mesma demanda realizada. Na linha de base (<code>baseline</code>), os prosumidores
+executam a programação que propuseram, sem negociação. Na passada negociada
+(<code>negociado</code>), os agentes negociam no primeiro passo do Mosaik e, nos 96 passos
+de 15 minutos seguintes, o DSO verifica e corrige o desvio da demanda
+realizada.</p>
+<p>Leva cerca de 3 minutos com a rede do projeto, ou cerca de um minuto com
+<code>NET_BACKEND=ideal ./run.sh market</code>, sem rede, que grava em <code>output/Simulacao_ideal/</code>.
+Ao fim, <code>output/Co_simulacao_completa/</code> tem um <code>LEIA-ME.md</code>, as tensões e
+potências em <code>eletrico/</code> e, com a rede, o traço das mensagens em <code>comunicacao/</code>
+(<a href="../../reference/output-files/#a-pasta-de-uma-execucao">Arquivos de saída</a>).</p>
 <h2 id="3-as-figuras">3. As figuras<a class="headerlink" href="#3-as-figuras" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>./run.sh<span class="w"> </span>figuras
 </span></code></pre></div>
-<p>Grava as figuras em <code>output/market/figuras/</code>. Para começar, abra
-<code>tensao_operacao.png</code>, a tensão de cada fase de cada barra ao longo do dia na
-co-simulação: na análise por fase, só 9 leituras passam de 1,03 pu, nenhuma
-acima de 1,031 pu.</p>
+<p>As figuras ficam em <code>output/Co_simulacao_completa/figuras/</code>, e a primeira a abrir é a
+<code>tensao_operacao.png</code>, com a tensão de cada fase de cada barra ao longo do dia na
+co-simulação. Na análise por fase, só 9 leituras passam de 1,03 pu, e nenhuma
+passa de 1,031 pu.</p>
 <h2 id="o-que-conferir">O que conferir<a class="headerlink" href="#o-que-conferir" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2133,12 +2164,13 @@ com a análise por barra. A lista completa de arquivos está em
 <a href="../../reference/output-files/">Arquivos de saída</a>.</p>
 <h2 id="proximos-passos">Próximos passos<a class="headerlink" href="#proximos-passos" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../tutorials/console/">Usando o console</a>: o mesmo fluxo pelo menu, com a
-  configuração guardada entre sessões.</li>
-<li><a href="../../tutorials/compare-formulations/">Comparando formulações</a>: por barra,
-  por fase e inversor de três fios.</li>
-<li><a href="../../tutorials/communication-networks/">Redes de comunicação</a>: a mesma
-  negociação com as mensagens passando pela 6TiSCH ou pela Wi-SUN FAN.</li>
+<li><a href="../../tutorials/console/">Usando o console</a> mostra o mesmo fluxo pelo menu,
+  com a configuração guardada entre sessões.</li>
+<li><a href="../../tutorials/compare-formulations/">Comparando formulações</a> compara as
+  análises por barra, por fase e com inversor de três fios.</li>
+<li><a href="../../tutorials/communication-networks/">Redes de comunicação</a> repete a
+  negociação com as mensagens passando pela 6TiSCH, pelo Wi-SUN FAN e pelos
+  canais de taxa fixa.</li>
 </ul>
 
 
@@ -2160,7 +2192,7 @@ com a análise por barra. A lista completa de arquivos está em
     <span class="md-icon" title="Última atualização">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="10 de novembro de 2026 21:58:15 UTC">10 de novembro de 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="4 de dezembro de 2026 00:40:00 UTC">4 de dezembro de 2026</span>
   </span>
 
     

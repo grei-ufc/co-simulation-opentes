@@ -1338,7 +1338,7 @@
   <span class="md-ellipsis">
     
   
-    Rede elétrica (grid-opentes)
+    Rede elétrica (tsre-der-opentes)
   
 
     
@@ -1366,7 +1366,7 @@
   <span class="md-ellipsis">
     
   
-    Agentes (pade-opentes)
+    Agentes (tteso-agents-opentes)
   
 
     
@@ -1405,6 +1405,8 @@
   
     
     
+      
+        
       
         
       
@@ -1477,6 +1479,34 @@
     
   
     A plataforma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repositories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organização dos repositórios
   
 
     
@@ -2418,22 +2448,22 @@
 
 
 <h1 id="o-modelo-de-mercado">O modelo de mercado<a class="headerlink" href="#o-modelo-de-mercado" title="Permanent link">&para;</a></h1>
-<p>Esta página responde três perguntas sem que seja preciso ler o código: <strong>qual é
-o modelo matemático, onde ele está implementado e em que ele difere da
-formulação de origem.</strong> Os resultados ficam em <a href="../../results/">Resultados</a>.</p>
+<p>Esta página descreve o modelo matemático, onde ele está implementado e em que
+ele difere da formulação de origem, sem que seja preciso ler o código. Os
+resultados ficam em <a href="../../results/">Resultados</a>.</p>
 <h2 id="de-onde-vem-a-formulacao">De onde vem a formulação<a class="headerlink" href="#de-onde-vem-a-formulacao" title="Permanent link">&para;</a></h2>
 <p>O mecanismo é o da tese de doutorado de Lucas Silveira Melo (<em>Modelo de
 simulação computacional multidomínio para análise de redes elétricas
 inteligentes com aplicação em transações econômicas de energia</em>, UFC, 2022,
 capítulo 6), que por sua vez adapta o controle transativo com restrições de
 rede de Hu et al. (2017). A tese o aplica à MVLV75, uma rede de média e baixa
-tensão sintética em que <strong>todas as barras são trifásicas e equilibradas</strong>: lá,
-uma tensão e um preço sombra por barra bastam.</p>
+tensão sintética em que todas as barras são trifásicas e equilibradas, e por
+isso uma tensão e um preço sombra por barra bastam.</p>
 <p>Este trabalho parte dessa formulação e a leva à IEEE 13 barras, que tem barras
-mono, bi e trifásicas e é <strong>desequilibrada</strong> de propósito. A MVLV75 é a
-inspiração e a base de comparação da formulação; nenhum resultado dela é usado
-aqui. A mudança central é que a análise passa a ser <strong>por fase</strong>: o operador vigia
-a tensão de cada fase, e o preço sombra é calculado por fase.</p>
+mono, bi e trifásicas e é desequilibrada. A MVLV75 é a inspiração e a base de
+comparação da formulação, e nenhum resultado dela é usado aqui. A mudança central
+é a análise por fase, em que o operador da distribuição monitora a tensão de cada
+fase e o preço sombra é calculado por fase.</p>
 <h2 id="os-papeis">Os papéis<a class="headerlink" href="#os-papeis" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2459,13 +2489,13 @@ a tensão de cada fase, e o preço sombra é calculado por fase.</p>
 </tr>
 <tr>
 <td>AD</td>
-<td>Agente DSO: detém o modelo da rede e as restrições operacionais</td>
+<td>Agente da Distribuidora (o DSO): detém o modelo da rede e as restrições operacionais</td>
 <td style="text-align: right;">1</td>
 <td><code>market_agents.DSOAgent</code></td>
 </tr>
 <tr>
 <td>AM</td>
-<td>Agente Mercado: coordena a descoberta do preço sombra</td>
+<td>Agente de Mercado: coordena a descoberta do preço sombra</td>
 <td style="text-align: right;">1</td>
 <td><code>market_agents.MarketAgent</code></td>
 </tr>
@@ -2480,8 +2510,8 @@ a tensão de cada fase, e o preço sombra é calculado por fase.</p>
 <p>A tese põe um concentrador por transformador de distribuição. A IEEE 13 tem um
 transformador só, então há um concentrador, que representa a cabeceira do
 alimentador. Os modelos de otimização ficam em
-<code>simulators/market-opentes/market_opentes/optimization.py</code>; os agentes, em
-<code>simulators/pade-opentes/agents/market_agents.py</code>.</p>
+<code>teams/tteso-market-opentes/market_opentes/optimization.py</code>; os agentes, em
+<code>teams/tteso-agents-opentes/agentes/market_agents.py</code>.</p>
 <h2 id="os-modelos-de-otimizacao">Os modelos de otimização<a class="headerlink" href="#os-modelos-de-otimizacao" title="Permanent link">&para;</a></h2>
 <h3 id="agente-prosumidor-eq-61-a-69">Agente Prosumidor (Eq. 6.1 a 6.9)<a class="headerlink" href="#agente-prosumidor-eq-61-a-69" title="Permanent link">&para;</a></h3>
 <p>Minimiza o custo operacional esperado em dois estágios: no primeiro, quanto
@@ -2492,7 +2522,8 @@ segundo, os lances no mercado de tempo real, por cenário.</p>
 <p>Sujeito ao balanço energético, à impossibilidade de vender o que foi comprado no
 bilateral e à operação do armazenamento (exclusão entre carga e descarga,
 limites de potência e memória do estado de carga). O modelo do prosumidor é
-<strong>econômico e não enxerga fase</strong>: a proposta dele é uma série por dispositivo.</p>
+econômico e não representa as fases, de modo que a proposta dele é uma série por
+dispositivo.</p>
 <h3 id="agente-concentrador-eq-625-e-626">Agente Concentrador (Eq. 6.25 e 6.26)<a class="headerlink" href="#agente-concentrador-eq-625-e-626" title="Permanent link">&para;</a></h3>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>min  Σ_t Σ_l C_k · (ACP_init(t,l) − ACP_result(t,l))²  +  Σ_t Σ_l λ(t,l) · ACP_result(t,l)
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sujeito a   Σ_t ACP_result(t,l) · Δt  ≥  D · Σ_t ACP_init(t,l) · Δt
@@ -2502,14 +2533,15 @@ limites de potência e memória do estado de carga). O modelo do prosumidor é
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sujeito a   Σ_l (ADP_result + ADP̄_result)  ≤  ADP_trans_max(t)
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>            U_min  ≤  U_0(t,r) + ΔU(t,r)  ≤  U_max          para cada linha r
 </span></code></pre></div>
-<p>O sinal de λ é positivo no concentrador e negativo no DSO. Isso é da formulação.</p>
+<p>O sinal de λ é positivo no concentrador e negativo no DSO, como na formulação
+original.</p>
 <h3 id="decomposicao-dual-eq-624-e-630">Decomposição dual (Eq. 6.24 e 6.30)<a class="headerlink" href="#decomposicao-dual-eq-624-e-630" title="Permanent link">&para;</a></h3>
 <p>A restrição de acoplamento <code>ACP_result = ADP_result</code> é relaxada por multiplicador
 de Lagrange, e o agente de mercado atualiza o preço sombra por subgradiente:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>λ(t,l) ← λ(t,l) + α · ( ACP_result(t,l) − ADP_result(t,l) )
 </span></code></pre></div>
 <p>até o critério de parada.</p>
-<p><strong>O critério de parada é relativo ao tamanho dos dispositivos.</strong> A negociação
+<p>O critério de parada é relativo ao tamanho dos dispositivos. A negociação
 termina quando, em toda variável de armazenamento e em todo intervalo, o
 desacordo entre concentrador e DSO fica abaixo de uma fração da potência máxima
 do próprio dispositivo (por porta, Pmax/|F|):</p>
@@ -2517,10 +2549,10 @@ do próprio dispositivo (por porta, Pmax/|F|):</p>
 </span></code></pre></div>
 <p>O critério da tese, <code>|Δλ| ≤ ε</code>, continua disponível com <code>MARKET_CRITERIO=absoluto</code>.
 Como <code>Δλ = α · (ACP − ADP)</code>, ele limita o desacordo a ε/α kW, o mesmo valor
-absoluto para uma bateria de 2 kW ou de 800 kW. Com α = 0,6 e ε = 10⁻³, são
-1,7 W: cerca de 0,1% da potência na rede da tese, de bancos de 2 kW, e 0,001% ou
-menos na IEEE 13, de bancos de 150 a 800 kW, um rigor que não muda a solução e
-custa rodadas.
+absoluto para uma bateria de 2 kW ou de 800 kW. Com α = 0,6 e ε = 10⁻³, o
+limite é de 1,7 W, cerca de 0,1% da potência na rede da tese, de bancos de 2 kW,
+e 0,001% ou menos na IEEE 13, de bancos de 150 a 800 kW. Esse rigor não muda a
+solução e aumenta o número de rodadas.
 Com ε_rel = 10⁻³, o rigor da IEEE 13 passa a ser o mesmo que o ε absoluto dava
 na rede da tese, e as rodadas caem de 82 para 48 por barra, de 66 para 42 por
 fase e de 108 para 63 com o inversor de três fios, sem mudar nenhuma contagem
@@ -2529,22 +2561,23 @@ de tensão no fluxo não linear.</p>
 <p>A tensão é linearizada em torno do ponto de operação da previsão:
 <code>ΔU = −S · (p + q)</code>, com <code>S = ∂V/∂P</code>. A tese obtinha <code>S</code> do Jacobiano do
 pandapower; aqui ela é medida por perturbação no próprio OpenDSS
-(<code>grid-opentes/src/simulators/sensitivity.py</code>), o que dispensa um segundo
+(<code>teams/tsre-der-opentes/src/simulators/sensitivity.py</code>), o que dispensa um segundo
 simulador e vale para rede desequilibrada.</p>
 <h2 id="a-analise-por-fase">A análise por fase<a class="headerlink" href="#a-analise-por-fase" title="Permanent link">&para;</a></h2>
 <h3 id="por-que-a-media-nao-serve">Por que a média não serve<a class="headerlink" href="#por-que-a-media-nao-serve" title="Permanent link">&para;</a></h3>
 <p>Na IEEE 13 o modelo por barra precisa resumir as fases numa só tensão, e a
-escolha natural é a média. A média esconde violação: a negociação feita sobre ela
-deixa a média dentro da faixa e a fase B acima de 1,03 pu (ver
-<a href="../../results/">Resultados</a>).</p>
-<p>A causa é física. Injetar 1 kW só na fase A da barra 671 sobe a fase A em 51 µpu,
-<strong>baixa a fase B em 71 µpu</strong> e sobe a C em 39 (média do dia). O efeito sobre a
-fase vizinha é do mesmo tamanho do efeito próprio, e metade dos termos cruzados
-é negativa: a impedância mútua da linha tem ângulo de cerca de 73°, e projetada
-na direção da tensão da fase B, que está a −120°, fica quase oposta a ela. Uma
-injeção equilibrada na 671 move a fase B em 4,4 µpu/kW, enquanto o modelo da
-média enxerga 9,2. O DSO superestimava em duas a três vezes a eficácia do
-armazenamento justamente na fase que viola.</p>
+escolha natural é a média. A média, porém, não mostra as violações de cada fase,
+e a negociação feita sobre ela deixa a média dentro da faixa e a fase B acima de
+1,03 pu (ver <a href="../../results/">Resultados</a>).</p>
+<p>A causa é o acoplamento entre as fases. Injetar 1 kW só na fase A da barra 671
+eleva a tensão da fase A em 51 µpu, reduz a da fase B em 71 µpu e eleva a da C em
+39 (média do dia). O efeito sobre a fase vizinha é da mesma ordem do efeito
+próprio, e metade dos termos cruzados é negativa, porque a impedância mútua da
+linha tem ângulo de cerca de 73° e, projetada na direção da tensão da fase B, que
+está a −120°, fica quase oposta a ela. Uma injeção equilibrada na 671 altera a
+fase B em 4,4 µpu/kW, enquanto o modelo da média prevê 9,2. Com ele, o DSO
+superestimava em duas a três vezes a eficácia do armazenamento justamente na
+fase que viola o limite.</p>
 <h3 id="a-formulacao">A formulação<a class="headerlink" href="#a-formulacao" title="Permanent link">&para;</a></h3>
 <p>O índice l das Eq. 6.18 a 6.30 passa a ser o par (barra, fase). É a adaptação que
 o próprio artigo-base indica para rede desequilibrada: introduzir o preço sombra
@@ -2575,19 +2608,20 @@ em cada fase (Hu et al., 2017, seção V).</p>
 </tr>
 </tbody>
 </table>
-<p>Uma <strong>porta</strong> é cada fase em que o dispositivo de uma barra pode injetar: as
-fases em que a carga daquela barra está ligada, cada uma como carga monofásica
-fase-neutro <code>Port_&lt;barra&gt;_&lt;fase&gt;</code> no circuito. Quatro regras completam o modelo:</p>
+<p>Uma porta é cada fase em que o dispositivo de uma barra pode injetar, isto é,
+cada fase em que a carga daquela barra está ligada, representada como carga
+monofásica fase-neutro <code>Port_&lt;barra&gt;_&lt;fase&gt;</code> no circuito. Quatro regras completam
+o modelo:</p>
 <ol>
-<li><strong>Cada porta tem limite Pmax/|F|</strong>, sendo |F| o número de fases do
-   dispositivo, e o dispositivo tem <strong>um estado de carga só</strong>, a soma das portas.</li>
-<li><strong>A proposta do prosumidor continua escalar.</strong> O concentrador a reparte
-   igualmente entre as portas do dispositivo e redistribui a partir daí, que é o
-   papel que a tese lhe dá: agregar os prosumidores e acionar os dispositivos
-   sob ele.</li>
-<li><strong>Os pesos Ck, a e b são multiplicados por |F|.</strong> Sem isso a penalidade de
+<li>Cada porta tem limite Pmax/|F|, sendo |F| o número de fases do dispositivo, e
+   o dispositivo tem um estado de carga só, a soma das portas.</li>
+<li>A proposta do prosumidor continua escalar. O concentrador a reparte igualmente
+   entre as portas do dispositivo e redistribui a partir daí, o que corresponde
+   ao papel que a tese lhe dá, de agregar os prosumidores e acionar os
+   dispositivos sob ele.</li>
+<li>Os pesos Ck, a e b são multiplicados por |F|, porque sem isso a penalidade de
    desviar o dispositivo inteiro cairia para Ck/|F|.</li>
-<li><strong>O passo α é multiplicado por |F| em cada porta</strong>, porque o resíduo de cada
+<li>O passo α é multiplicado por |F| em cada porta, porque o resíduo de cada
    porta é 1/|F| do resíduo do dispositivo.</li>
 </ol>
 <p>Com as regras 3 e 4, numa rede equilibrada a formulação por fase reproduz a por
@@ -2609,8 +2643,8 @@ dois tipos de inversor de baterias:</p>
 <tbody>
 <tr>
 <td>inversor</td>
-<td>trifásico a <strong>quatro fios</strong>, com controle por fase</td>
-<td>trifásico a <strong>três fios</strong>, equilibrado</td>
+<td>trifásico a quatro fios, com controle por fase</td>
+<td>trifásico a três fios, equilibrado</td>
 </tr>
 <tr>
 <td>correntes</td>
@@ -2623,43 +2657,44 @@ dois tipos de inversor de baterias:</p>
 <td>por barra</td>
 </tr>
 <tr>
-<td>o DSO vigia</td>
+<td>o DSO monitora</td>
 <td>cada fase</td>
 <td>cada fase</td>
 </tr>
 </tbody>
 </table>
-<p><strong>O que o modo <code>independente</code> representa.</strong> Cada porta é um elemento
-fase-neutro, então a corrente de cada fase é independente e volta pelo neutro,
-que existe em todos os trechos da IEEE 13 (alimentador a quatro fios,
-multiaterrado). O estado de carga compartilhado é o barramento CC comum, por onde
-um inversor de quatro braços transfere potência de uma fase para outra: absorver
-na fase B e injetar na A para baixar a B é uma decisão que o modelo toma, e que
-um inversor equilibrado não consegue tomar. O limite Pmax/|F| por fase é o teto
-por fase que os equipamentos comerciais desse tipo declaram.</p>
-<p><strong>O que ele não representa.</strong> Só potência ativa por fase: o reativo segue a
-hipótese ΔQ = 0 da tese. Não há perdas de conversão, dinâmica de controle do
-inversor nem limite de corrente de neutro além do que o próprio fluxo de
-potência do OpenDSS impõe. São simplificações de modelo quase estático, com
-passo de 15 minutos, e não ausências da topologia.</p>
-<p><strong>O modo <code>equilibrado</code></strong> reparte a potência do dispositivo igualmente entre as
+<p>No modo <code>independente</code>, cada porta é um elemento fase-neutro, então a corrente
+de cada fase é independente e retorna pelo neutro, que existe em todos os trechos
+da IEEE 13 (alimentador a quatro fios, multiaterrado). O estado de carga
+compartilhado corresponde ao barramento CC comum, por onde um inversor de quatro
+braços transfere potência de uma fase para outra. Absorver na fase B e injetar na
+A para reduzir a tensão da B é uma decisão que o modelo pode tomar e que um
+inversor equilibrado não pode. O limite Pmax/|F| por fase é o limite por fase que
+os equipamentos comerciais desse tipo declaram.</p>
+<p>O modo representa só a potência ativa por fase, e o reativo segue a hipótese
+ΔQ = 0 da tese. Não há perdas de conversão, dinâmica de controle do inversor nem
+limite de corrente de neutro além do que o próprio fluxo de potência do OpenDSS
+impõe. São simplificações de um modelo quase estático, com passo de 15 minutos,
+que não dependem da topologia.</p>
+<p>O modo <code>equilibrado</code> reparte a potência do dispositivo igualmente entre as
 portas, e a coluna da matriz é a média das colunas das fases. Ele aproxima o
 inversor de três fios por injeção igual em estrela; um inversor de três fios real
 não tem caminho de sequência zero, o que difere disso apenas quando as tensões
 das fases estão desequilibradas. Nas barras mono e bifásicas (611, 645, 652, 646
 e 692) um inversor trifásico não se liga, e os dois modos coincidem.</p>
 <h3 id="custo-de-comunicacao">Custo de comunicação<a class="headerlink" href="#custo-de-comunicacao" title="Permanent link">&para;</a></h3>
-<p>O CFP de cada rodada carrega λ por porta: na IEEE 13, 22 séries em vez de 10. O
-CFP ao DSO passa de 10,9 para 24,2 kB por rodada, e a resposta do concentrador de
-11,2 para 24,4 kB.</p>
-<p>Na rede 6TiSCH isso pesa: as mensagens dos ciclos 2 e 3 têm de 20 a 34 kB, e o
-ciclo 3 gasta de 474 a 541 s de rede por rodada, acima do orçamento de 300 s em
-todas elas (ver <a href="../../results/#sobre-a-rede-6tisch">Resultados</a>). Para caber, a
-mensagem precisa ser comprimida, ou só a parte que mudou ser enviada.</p>
+<p>O CFP de cada rodada carrega λ por porta, o que na IEEE 13 dá 22 séries no
+lugar de 10. O CFP ao DSO passa de 10,9 para 24,2 kB por rodada, e a resposta do
+concentrador, de 11,2 para 24,4 kB.</p>
+<p>Na rede 6TiSCH esse tamanho tem custo. As mensagens dos ciclos 2 e 3 têm de 20 a
+34 kB, e o ciclo 3 gasta de 472 a 541 s de rede por rodada, acima do orçamento de
+300 s em todas elas (ver <a href="../../results/#sobre-a-rede-6tisch">Resultados</a>). Para
+que o ciclo respeite o orçamento, a mensagem precisaria ser comprimida, ou só a
+parte que mudou precisaria ser enviada.</p>
 <h2 id="o-regulador-de-tensao">O regulador de tensão<a class="headerlink" href="#o-regulador-de-tensao" title="Permanent link">&para;</a></h2>
 <p>O circuito tem um banco de três reguladores monofásicos com derivações
-independentes. O mercado decide com a tensão do <strong>ponto de operação da
-previsão</strong>, que o regulador alcança ajustando as derivações; se o regulador
+independentes. O mercado decide com a tensão do ponto de operação da
+previsão, que o regulador alcança ajustando as derivações; se o regulador
 continuasse livre para reagir ao despacho do armazenamento, os dois controladores
 disputariam a mesma variável, e parte da correção do mercado seria desfeita.</p>
 <p>Por isso o sequenciamento é o da operação real: a matriz de sensibilidade é
@@ -2671,39 +2706,38 @@ mercado decide depois, com a derivação como condição de contorno.</p>
 <h2 id="a-fase-de-operacao">A fase de operação<a class="headerlink" href="#a-fase-de-operacao" title="Permanent link">&para;</a></h2>
 <p>A programação do dia seguinte é calculada contra uma previsão. A cada 15 minutos,
 com a demanda realizada (a previsão perturbada em até ±10%, o mecanismo da tese),
-o DSO confere se o desvio viola alguma restrição. Primeiro tenta corrigir só com o
-armazenamento de rede, que despacha diretamente; o leilão de tempo real, a mesma
-decomposição dual sobre um período, liquida em toda janela. O ponto de operação
-realizado é resolvido pelo OpenDSS, e não extrapolado pelo modelo linear.</p>
+o DSO verifica se o desvio viola alguma restrição. Primeiro tenta corrigir só
+com o armazenamento de rede, que ele despacha diretamente, e o leilão de tempo
+real, a mesma decomposição dual sobre um período, liquida em toda janela. O ponto
+de operação realizado é calculado pelo fluxo de potência do OpenDSS, sem
+extrapolação pelo modelo linear.</p>
 <h2 id="o-despacho-e-a-comunicacao">O despacho e a comunicação<a class="headerlink" href="#o-despacho-e-a-comunicacao" title="Permanent link">&para;</a></h2>
-<p>Fechada a negociação, a programação precisa <strong>chegar</strong> a quem a executa. A cadeia
+<p>Encerrada a negociação, a programação precisa chegar a quem a executa. A cadeia
 é a da tese, por FIPA-Subscribe: o DSO publica aos concentradores, cada
 concentrador aciona o armazenamento de rede sob ele e repassa a parte de cada
 prosumidor, e as confirmações sobem até o agente de mercado, que só então encerra
 o passo do Mosaik.</p>
-<p>Dois cuidados que só aparecem com entrega não instantânea, e que valem para
-qualquer rede:</p>
+<p>A entrega com atraso exigiu três ajustes, válidos para qualquer rede:</p>
 <ul>
-<li>O <code>FipaContractNetProtocol</code> do PADE supõe entrega imediata: com atraso, os
-  contadores internos e o conjunto efetivamente recebido divergem. Os agentes
-  fazem contabilidade própria, por remetente e por número de rodada.</li>
-<li>O FIPA não define retransmissão. Cada ciclo tem timeout com reenvio só aos
-  faltantes, e uma política explícita para quem nunca responde: entra com
-  programação nula.</li>
+<li>O <code>FipaContractNetProtocol</code> do PADE supõe entrega imediata, e com atraso os
+  contadores internos e o conjunto efetivamente recebido divergem. Por isso os
+  agentes fazem contabilidade própria, por remetente e por número de rodada.</li>
+<li>O FIPA não define retransmissão. Cada ciclo tem um tempo limite com reenvio só
+  aos faltantes, e quem nunca responde entra com programação nula.</li>
 <li>O PADE sobrescreve a mensagem guardada de todo comportamento a cada mensagem
   recebida e, 2 s depois da partida, manda todo iniciador enviar a mensagem
-  guardada. Se a negociação começa antes disso, um iniciador reenvia a última
-  mensagem recebida para si mesmo: o DSO respondia a um CFP falso, a proposta
-  da rodada não chegava ao mercado e a rodada esperava o timeout inteiro, e as
-  assinaturas do despacho nunca saíam. Os agentes do mercado lançam os
-  comportamentos uma vez, antes de anunciar que estão prontos, e um iniciador
-  não envia mensagem que veio de outro agente.</li>
+  guardada. Se a negociação começasse antes disso, um iniciador reenviaria a
+  última mensagem recebida para si mesmo. O DSO respondia então a um CFP falso,
+  a proposta da rodada não chegava ao mercado, a rodada esperava o tempo limite
+  inteiro e as assinaturas do despacho nunca eram enviadas. Os agentes do mercado
+  lançam os comportamentos uma vez, antes de anunciar que estão prontos, e um
+  iniciador não envia mensagem que veio de outro agente.</li>
 </ul>
 <h2 id="nao-esta-em-unidade-monetaria">λ não está em unidade monetária<a class="headerlink" href="#nao-esta-em-unidade-monetaria" title="Permanent link">&para;</a></h2>
 <p>No ótimo do concentrador, <code>2 Ck (x − x_init) + λ = 0</code>, então λ tem unidade de <code>Ck</code>
 vezes potência. Com o <code>Ck = 1</code> adimensional da tese, λ é numericamente um desvio
-de potência, e a tese o lê como <strong>variável de controle</strong>, não como preço. Para
-virar preço, <code>Ck</code> precisa ser calibrado em moeda (<code>MARKET_CK_EUR</code>, em
+de potência, e a tese o trata como variável de controle. Para que λ seja um
+preço, <code>Ck</code> precisa ser calibrado em moeda (<code>MARKET_CK_EUR</code>, em
 EUR/(kW²·h)). Sem calibração, as colunas de preço do <code>dlmp.csv</code> saem com o sufixo
 <code>_signal</code>.</p>
 <h2 id="desvios-em-relacao-a-implementacao-original">Desvios em relação à implementação original<a class="headerlink" href="#desvios-em-relacao-a-implementacao-original" title="Permanent link">&para;</a></h2>
@@ -2769,25 +2803,25 @@ EUR/(kW²·h)). Sem calibração, as colunas de preço do <code>dlmp.csv</code> 
 <tr>
 <td>limites de tensão exatos</td>
 <td>recuo de 1 mpu (<code>MARKET_V_BACKOFF</code>)</td>
-<td>o otimizador cola no limite e o erro da linearização vira violação</td>
+<td>a solução ótima fica no limite, e o erro da linearização passa a violá-lo</td>
 </tr>
 </tbody>
 </table>
 <h2 id="limitacoes-conhecidas">Limitações conhecidas<a class="headerlink" href="#limitacoes-conhecidas" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Erro de linearização.</strong> O despacho por fase move potências grandes e
-  desequilibradas, e o erro do modelo linear chega a 9 mpu no pior ponto, contra a
-  margem de 1 mpu. É ele que deixa os poucos pontos abaixo de 0,97 pu que sobram
-  no fluxo não linear. Relinearizar em torno do ponto negociado é a extensão
-  natural.</li>
-<li><strong>Representação das fases do caso.</strong> A conversão do IEEE 13 para o mercado usa
+<li>Erro de linearização. O despacho por fase desloca potências grandes e
+  desequilibradas, e o erro do modelo linear chega a 9 mpu no pior ponto, contra
+  a margem de 1 mpu. Esse erro explica os poucos pontos abaixo de 0,97 pu que
+  restam no fluxo de potência não linear. Relinearizar em torno do ponto
+  negociado seria a extensão natural.</li>
+<li>Representação das fases do caso. A conversão do IEEE 13 para o mercado usa
   uma carga por barra, equilibrada entre as fases dela, e liga o PV1 em triângulo
   B-C (fisicamente ele é estrela B e C). Com as cargas e os PV nas fases físicas o
-  desequilíbrio é bem maior, e o armazenamento atual não basta: ver
-  <a href="../ieee13-case/">O caso IEEE 13</a>.</li>
-<li><strong>O reativo é consequência, não decisão.</strong> Com <code>MARKET_STORAGE_PF</code> o reativo
-  acompanha o ativo pelo fator de potência; despachar reativo como serviço seria
-  controle Volt/Var, fora do escopo desta camada.</li>
+  desequilíbrio é bem maior, e o armazenamento atual não basta (ver
+  <a href="../ieee13-case/">O caso IEEE 13</a>).</li>
+<li>Potência reativa. Com <code>MARKET_STORAGE_PF</code> o reativo acompanha o ativo pelo
+  fator de potência, sem ser variável de decisão. Despachar reativo como serviço
+  seria controle Volt/Var, fora do escopo desta camada.</li>
 </ul>
 <h2 id="referencias">Referências<a class="headerlink" href="#referencias" title="Permanent link">&para;</a></h2>
 <ul>
@@ -2824,7 +2858,7 @@ EUR/(kW²·h)). Sem calibração, as colunas de preço do <code>dlmp.csv</code> 
     <span class="md-icon" title="Última atualização">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="21 de outubro de 2026 21:06:17 UTC">21 de outubro de 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2 de dezembro de 2026 22:26:38 UTC">2 de dezembro de 2026</span>
   </span>
 
     

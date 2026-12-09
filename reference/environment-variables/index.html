@@ -1446,7 +1446,7 @@
   <span class="md-ellipsis">
     
   
-    Rede elétrica (grid-opentes)
+    Rede elétrica (tsre-der-opentes)
   
 
     
@@ -1474,7 +1474,7 @@
   <span class="md-ellipsis">
     
   
-    Agentes (pade-opentes)
+    Agentes (tteso-agents-opentes)
   
 
     
@@ -1511,6 +1511,8 @@
   
     
     
+      
+        
       
         
       
@@ -1582,6 +1584,34 @@
     
   
     A plataforma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../explanation/repositories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organização dos repositórios
   
 
     
@@ -2087,8 +2117,13 @@ console grava as que configura em <code>.opentes.env</code>.</p>
 </tr>
 <tr>
 <td><code>OPENTES_SAIDA</code></td>
-<td><code>market</code> ou <code>market_por_no</code></td>
-<td>pasta de resultados dentro de <code>output/</code></td>
+<td>tirado da configuração (<code>Co_simulacao_completa</code> no padrão)</td>
+<td>pasta de resultados dentro de <code>output/</code> (<a href="../output-files/#o-nome-da-pasta">o nome da pasta</a>)</td>
+</tr>
+<tr>
+<td><code>OPENTES_COMPACTAR</code></td>
+<td><code>1</code></td>
+<td><code>1</code> grava também <code>output/compactados/&lt;pasta&gt;.zip</code> ao fim de cada comando; <code>0</code>, só a pasta. No console, "Compactar arquivos?"</td>
 </tr>
 <tr>
 <td><code>MOSAIK_N_PASSOS</code></td>
@@ -2222,7 +2257,7 @@ console grava as que configura em <code>.opentes.env</code>.</p>
 <tr>
 <td><code>MARKET_ROUND_TIMEOUT</code></td>
 <td>vazio</td>
-<td>tempo limite de cada ciclo antes de retransmitir; vazio é 120 s com entrega ideal e três janelas de tempo de rede nos outros backends</td>
+<td>tempo limite, em relógio real, de cada ciclo antes de retransmitir; vazio é 15 s com a rede no Mosaik (<code>omnet</code>), 120 s com entrega ideal e 60 s nominais com <code>lossy</code></td>
 </tr>
 </tbody>
 </table>
@@ -2238,13 +2273,18 @@ console grava as que configura em <code>.opentes.env</code>.</p>
 <tbody>
 <tr>
 <td><code>NET_BACKEND</code></td>
-<td><code>ideal</code></td>
-<td><code>ideal</code> (entrega imediata), <code>lossy</code> (perda e atraso sorteados) ou <code>omnet</code> (servidor de rede do OMNeT++)</td>
+<td><code>omnet</code></td>
+<td><code>omnet</code> (a rede do projeto: os simuladores <code>comunicacao</code> e <code>omnet</code>, no laço do Mosaik), <code>ideal</code> (entrega imediata) ou <code>lossy</code> (perda e atraso sorteados, dentro dos agentes)</td>
 </tr>
 <tr>
 <td><code>NET_TIME_SCALE</code></td>
-<td><code>1.0</code></td>
-<td>fração do atraso nominal esperada em relógio real; com <code>omnet</code>, use <code>0.02</code></td>
+<td><code>0.02</code></td>
+<td>com <code>lossy</code>, fração do atraso sorteado esperada em relógio real (com <code>omnet</code> não há espera, e o atraso é apenas tempo simulado)</td>
+</tr>
+<tr>
+<td><code>MOSAIK_MAX_LOOP_ITERATIONS</code></td>
+<td><code>100000</code></td>
+<td>levas de mensagens permitidas num mesmo instante do Mosaik (o laço entre agentes e rede)</td>
 </tr>
 <tr>
 <td><code>NET_DROP_PROBABILITY</code></td>
@@ -2254,17 +2294,17 @@ console grava as que configura em <code>.opentes.env</code>.</p>
 <tr>
 <td><code>NET_MESSAGE_SIZE</code></td>
 <td><code>real</code></td>
-<td>tamanho informado à rede: <code>real</code> (conteúdo serializado) ou <code>declarado</code> (classes fixas da implementação de referência)</td>
+<td>tamanho informado à rede, <code>real</code> (conteúdo serializado) ou <code>declarado</code> (classes fixas da implementação de referência)</td>
 </tr>
 <tr>
 <td><code>NET_TRACE</code></td>
 <td>vazio</td>
-<td>arquivo do traço de mensagens; o <code>run.sh</code> o define com <code>omnet</code></td>
+<td>arquivo do traço de mensagens, que o <code>run.sh</code> define com <code>omnet</code></td>
 </tr>
 </tbody>
 </table>
 <h2 id="omnet">OMNeT++<a class="headerlink" href="#omnet" title="Permanent link">&para;</a></h2>
-<p>Só com <code>NET_BACKEND=omnet</code>.</p>
+<p>Só com <code>NET_BACKEND=omnet</code>, o padrão.</p>
 <table>
 <thead>
 <tr>
@@ -2275,24 +2315,39 @@ console grava as que configura em <code>.opentes.env</code>.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>TISCH_MAC</code></td>
-<td><code>tsch</code></td>
-<td>acesso ao meio: <code>tsch</code> (6TiSCH, a rede da tese) ou <code>wisun</code> (Wi-SUN FAN)</td>
+<td><code>TSCC_CANAL</code></td>
+<td><code>Link_6TiSCH_TSCH</code></td>
+<td>canal (ou canais, separados por vírgula) do <code>Profiles.ned</code> do TSCC, entre <code>Link_6TiSCH_TSCH</code> e <code>Link_WiSUN_FAN</code> (o modelo da tese) e <code>RFMesh</code>, <code>PLC</code>, <code>Link_4G</code>, <code>Link_5G</code> e <code>Link_Wired</code> (taxa fixa)</td>
+</tr>
+<tr>
+<td><code>TSCC_TOPOLOGIA</code></td>
+<td><code>malha</code></td>
+<td><code>malha</code> (enlaces pelo modelo de rádio da tese, rotas multissalto) ou <code>estrela</code> (cada barra direto ao concentrador)</td>
+</tr>
+<tr>
+<td><code>TSCC_SUBESTACAO</code></td>
+<td><code>radio</code></td>
+<td><code>radio</code> (como na tese) ou <code>cabo</code> (concentrador, DSO e mercado por <code>Link_Wired</code>)</td>
 </tr>
 <tr>
 <td><code>TISCH_CELLS</code></td>
-<td><code>2</code></td>
-<td>na 6TiSCH, fatias por enlace a cada <em>slotframe</em> de 4,04 s</td>
+<td><code>5</code></td>
+<td>no <code>Link_6TiSCH_TSCH</code>, número de <em>cells</em> por enlace a cada <em>slotframe</em> de 4,04 s (o padrão vem do dimensionamento descrito em <a href="../../explanation/communication-network/#quantas-cells-por-enlace">A rede de comunicação</a>)</td>
 </tr>
 <tr>
 <td><code>TISCH_RATE_BPS</code></td>
 <td><code>50000</code></td>
-<td>no Wi-SUN, a taxa do rádio: <code>50000</code>, <code>150000</code> ou <code>300000</code></td>
+<td>no <code>Link_WiSUN_FAN</code>, a taxa do rádio, <code>50000</code>, <code>150000</code> ou <code>300000</code></td>
 </tr>
 <tr>
-<td><code>TISCH_ARGS</code></td>
+<td><code>TSCC_ENLACES</code></td>
 <td>vazio</td>
-<td>parâmetros extras do <code>Tisch.ned</code> na linha de comando do OMNeT++, como <code>--**.tisch.colocated_wired=true</code></td>
+<td>um <code>tisch_links.csv</code> a repetir, como <code>/grid-data/13Bus/tisch_links.csv</code> (vazio, o levantamento de rádio é sorteado com <code>TSCC_SEMENTE</code>)</td>
+</tr>
+<tr>
+<td><code>TSCC_SEMENTE</code></td>
+<td><code>0</code></td>
+<td>semente do levantamento de rádio e do <code>AgentNode</code></td>
 </tr>
 </tbody>
 </table>
@@ -2316,7 +2371,7 @@ console grava as que configura em <code>.opentes.env</code>.</p>
     <span class="md-icon" title="Última atualização">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="10 de novembro de 2026 21:58:15 UTC">10 de novembro de 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="9 de dezembro de 2026 21:32:34 UTC">9 de dezembro de 2026</span>
   </span>
 
     

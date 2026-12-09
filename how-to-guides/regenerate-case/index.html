@@ -1432,7 +1432,7 @@
   <span class="md-ellipsis">
     
   
-    Rede elétrica (grid-opentes)
+    Rede elétrica (tsre-der-opentes)
   
 
     
@@ -1460,7 +1460,7 @@
   <span class="md-ellipsis">
     
   
-    Agentes (pade-opentes)
+    Agentes (tteso-agents-opentes)
   
 
     
@@ -1497,6 +1497,8 @@
   
     
     
+      
+        
       
         
       
@@ -1568,6 +1570,34 @@
     
   
     A plataforma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../explanation/repositories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organização dos repositórios
   
 
     
@@ -2042,18 +2072,17 @@
 
 
 <h1 id="regenerar-o-caso-ieee-13">Regenerar o caso IEEE 13<a class="headerlink" href="#regenerar-o-caso-ieee-13" title="Permanent link">&para;</a></h1>
-<p>O caso de mercado em <code>simulators/grid-opentes/src/data/13Bus/</code> é gerado a partir
-do circuito oficial. Regenere depois de mudar o circuito, as curvas de PV ou a
-alocação de armazenamento; fora isso, não é preciso.</p>
+<p>O caso de mercado em <code>teams/tsre-der-opentes/data/13Bus/</code> é gerado a partir
+do circuito oficial. Só é preciso regenerá-lo depois de mudar o circuito, as
+curvas de PV ou a alocação de armazenamento.</p>
 <h2 id="tudo-de-uma-vez">Tudo de uma vez<a class="headerlink" href="#tudo-de-uma-vez" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>./run.sh<span class="w"> </span>caso
 </span></code></pre></div>
-<p>Roda o <code>gen_ieee13_market.py</code> e gera as duas matrizes de sensibilidade
+<p>O comando executa o <code>gen_ieee13_market.py</code> e gera as duas matrizes de sensibilidade
 (<code>sensitivity_day.npz</code>, por barra, e <code>sensitivity_fase.npz</code>, por fase). Leva
 cerca de um minuto.</p>
-<p>As matrizes também são geradas sozinhas pelo <code>centralizado</code> e pelo <code>market</code>
-quando faltam, ou quando foram geradas por uma versão anterior, sem as
-derivações do regulador.</p>
+<p>O <code>centralizado</code> e o <code>market</code> também geram as matrizes quando elas faltam, ou
+quando foram geradas por uma versão anterior, sem as derivações do regulador.</p>
 <h2 id="passo-a-passo-pela-imagem-do-grid">Passo a passo, pela imagem do grid<a class="headerlink" href="#passo-a-passo-pela-imagem-do-grid" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>build<span class="w"> </span>grid
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
@@ -2061,29 +2090,26 @@ derivações do regulador.</p>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--no-deps<span class="w"> </span>grid<span class="w"> </span>python<span class="w"> </span>src/simulators/gen_ieee13_market.py
 </span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
 </span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># a matriz por fase (sem --por-fase, a por barra)</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--no-deps<span class="w"> </span>-e<span class="w"> </span><span class="nv">GRID_DIR</span><span class="o">=</span>/app/src/data/13Bus<span class="w"> </span>grid<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--no-deps<span class="w"> </span>-e<span class="w"> </span><span class="nv">GRID_DIR</span><span class="o">=</span>/app/data/13Bus<span class="w"> </span>grid<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>python<span class="w"> </span>src/simulators/sensitivity.py<span class="w"> </span>day<span class="w"> </span>--por-fase<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--load-csv<span class="w"> </span>/app/src/data/13Bus/load_kw.csv<span class="w"> </span>--pv-csv<span class="w"> </span>/app/src/data/13Bus/pv_kw.csv<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--out<span class="w"> </span>/app/src/data/13Bus/sensitivity_fase.npz
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--load-csv<span class="w"> </span>/app/data/13Bus/load_kw.csv<span class="w"> </span>--pv-csv<span class="w"> </span>/app/data/13Bus/pv_kw.csv<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span>--out<span class="w"> </span>/app/data/13Bus/sensitivity_fase.npz
 </span></code></pre></div>
 <h2 id="as-curvas-de-pv">As curvas de PV<a class="headerlink" href="#as-curvas-de-pv" title="Permanent link">&para;</a></h2>
-<p>Se as estações solares de <code>src/data/InfoPV/</code> mudarem, refaça as curvas antes do
-caso:</p>
+<p>Se as estações solares de <code>teams/tsre-der-opentes/data/InfoPV/</code> mudarem, refaça
+as curvas antes de regenerar o caso.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--no-deps<span class="w"> </span>grid<span class="w"> </span>python<span class="w"> </span>src/simulators/pv_creator.py
 </span></code></pre></div>
 <h2 id="o-que-muda-e-o-que-nao">O que muda e o que não<a class="headerlink" href="#o-que-muda-e-o-que-nao" title="Permanent link">&para;</a></h2>
-<p>Os arquivos de <code>13Bus/</code> que <strong>não</strong> são gerados ficam como estão: o circuito
-oficial (<code>IEEE13Nodeckt*.dss</code>, <code>IEEELineCodes.dss</code>, <code>LoadShape.dss</code>), as curvas
-de PV (<code>ieee13_*_5min.*</code>, saídas do <code>pv_creator</code>) e o preço spot
-(<code>spot_price.csv</code>). A lista completa está em
-<a href="../../reference/data-files/">Arquivos de dados</a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Os repositórios do TTESO carregam uma cópia do caso</p>
-<p>O <a href="https://github.com/grei-ufc/tteso-market-opentes">tteso-market-opentes</a>
-traz os arquivos do caso e as matrizes em <code>market_opentes/dados/ieee13/</code>.
-Depois de regenerar aqui, copie-os para lá, ou os dois repositórios passam a
-negociar sobre casos diferentes.</p>
-</div>
+<p>O circuito oficial (<code>IEEE13Nodeckt*.dss</code>, <code>IEEELineCodes.dss</code>,
+<code>LoadShape.dss</code>), as curvas de PV (<code>ieee13_*_5min.*</code>, saídas do <code>pv_creator</code>) e o
+preço spot (<code>spot_price.csv</code>) não são gerados e ficam como estão. A lista
+completa está em <a href="../../reference/data-files/">Arquivos de dados</a>.</p>
+<p>Na co-simulação, o caso do TSRE é a única cópia, e os agentes, o mercado e o
+OMNeT++ o leem de <code>teams/tsre-der-opentes/data/13Bus/</code>. O <code>main</code> do
+<code>tteso-market-opentes</code> ainda guarda uma cópia em <code>market_opentes/dados/ieee13/</code>
+para o mercado isolado, que precisa ser atualizada à parte depois de uma
+regeneração.</p>
 
 
 
@@ -2104,7 +2130,7 @@ negociar sobre casos diferentes.</p>
     <span class="md-icon" title="Última atualização">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="10 de novembro de 2026 21:58:15 UTC">10 de novembro de 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2 de dezembro de 2026 22:26:38 UTC">2 de dezembro de 2026</span>
   </span>
 
     

@@ -1235,6 +1235,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#o-nome-da-pasta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O nome da pasta
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-pasta-de-uma-execucao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A pasta de uma execução
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#colunas" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1402,7 +1424,7 @@
   <span class="md-ellipsis">
     
   
-    Rede elétrica (grid-opentes)
+    Rede elétrica (tsre-der-opentes)
   
 
     
@@ -1430,7 +1452,7 @@
   <span class="md-ellipsis">
     
   
-    Agentes (pade-opentes)
+    Agentes (tteso-agents-opentes)
   
 
     
@@ -1467,6 +1489,8 @@
   
     
     
+      
+        
       
         
       
@@ -1538,6 +1562,34 @@
     
   
     A plataforma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../explanation/repositories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organização dos repositórios
   
 
     
@@ -1900,6 +1952,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#o-nome-da-pasta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O nome da pasta
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-pasta-de-uma-execucao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A pasta de uma execução
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#colunas" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1979,57 +2053,193 @@
 
 
 <h1 id="arquivos-de-saida">Arquivos de saída<a class="headerlink" href="#arquivos-de-saida" title="Permanent link">&para;</a></h1>
-<p>Cada execução grava em <code>output/&lt;pasta&gt;/</code>: <code>market</code> (por fase), <code>market_por_no</code>
-(<code>MARKET_FASE=0</code>) ou a pasta de <code>OPENTES_SAIDA</code>
-(<a href="../cli/#pasta-de-resultados">CLI</a>). A pasta <code>output/</code> fica fora do git.</p>
+<p>Cada execução grava em <code>output/&lt;pasta&gt;/</code>, com uma pasta por configuração, para
+que uma execução não apague a outra. A pasta <code>output/</code> fica fora do git.</p>
+<h2 id="o-nome-da-pasta">O nome da pasta<a class="headerlink" href="#o-nome-da-pasta" title="Permanent link">&para;</a></h2>
+<p>O <code>run.sh</code> monta o nome a partir da configuração (<code>_nome_saida</code>), e o console usa
+o mesmo nome. A base diz a rede entre os agentes:</p>
 <table>
 <thead>
 <tr>
-<th>Arquivo</th>
-<th>Comando</th>
+<th>Base</th>
+<th>Rede</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Co_simulacao_completa</code></td>
+<td>o OMNeT++ do TSCC no laço do Mosaik (<code>NET_BACKEND=omnet</code>, a rede do projeto)</td>
+</tr>
+<tr>
+<td><code>Simulacao_ideal</code></td>
+<td>entrega imediata, sem simulador de rede (<code>NET_BACKEND=ideal</code>)</td>
+</tr>
+<tr>
+<td><code>Simulacao_com_perda_&lt;p&gt;pct</code></td>
+<td>perda sorteada, com a probabilidade em porcentagem (<code>NET_BACKEND=lossy</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>A configuração padrão não leva sufixo: análise por fase, inversor de quatro fios,
+derivações do regulador pela previsão, critério relativo com 10⁻³, um cenário por
+prosumidor e, na rede do projeto, 6TiSCH com TSCH, 5 <em>cells</em>, malha e subestação
+pelo rádio. Cada variável fora do padrão acrescenta um sufixo, nesta ordem:</p>
+<table>
+<thead>
+<tr>
+<th>Sufixo</th>
+<th>Variável</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>_por_barra</code></td>
+<td><code>MARKET_FASE=0</code></td>
+</tr>
+<tr>
+<td><code>_3fios</code></td>
+<td><code>MARKET_DISPOSITIVO=equilibrado</code></td>
+</tr>
+<tr>
+<td><code>_reg_neutro</code></td>
+<td><code>MARKET_REGULADOR=neutro</code></td>
+</tr>
+<tr>
+<td><code>_absoluto</code>, <code>_eps&lt;valor&gt;</code></td>
+<td><code>MARKET_CRITERIO=absoluto</code> e <code>MARKET_EPS</code> diferente de 1e-3</td>
+</tr>
+<tr>
+<td><code>_erel&lt;valor&gt;</code></td>
+<td><code>MARKET_EPS_REL</code> diferente de 1e-3</td>
+</tr>
+<tr>
+<td><code>_&lt;n&gt;cenarios</code></td>
+<td><code>MARKET_SCENARIOS</code> diferente de 1</td>
+</tr>
+<tr>
+<td><code>_alfa&lt;valor&gt;</code>, <code>_fp&lt;valor&gt;</code></td>
+<td><code>MARKET_ALPHA</code> e <code>MARKET_STORAGE_PF</code></td>
+</tr>
+<tr>
+<td><code>_recuo&lt;valor&gt;</code>, <code>_acaomin&lt;valor&gt;</code>, <code>_acaomax&lt;valor&gt;</code></td>
+<td><code>MARKET_V_BACKOFF</code>, <code>MARKET_V_ACAO_MIN</code> e <code>MARKET_V_ACAO_MAX</code></td>
+</tr>
+<tr>
+<td><code>_demanda_prevista</code>, <code>_real_&lt;modo&gt;</code>, <code>_desvio&lt;valor&gt;</code>, <code>_dia&lt;n&gt;</code></td>
+<td><code>MARKET_REALIZED=0</code>, <code>MARKET_REALIZED_MODE</code>, <code>MARKET_REALIZED_SPREAD</code> e <code>MARKET_REALIZED_DAY</code></td>
+</tr>
+<tr>
+<td><code>_max&lt;n&gt;rodadas</code></td>
+<td><code>MARKET_MAX_ROUNDS</code> diferente de 150</td>
+</tr>
+<tr>
+<td><code>_tam_declarado</code></td>
+<td><code>NET_MESSAGE_SIZE=declarado</code></td>
+</tr>
+<tr>
+<td><code>_wisun50k</code>, <code>_rfmesh</code>, <code>_plc</code>, <code>_4g</code>, <code>_5g</code>, <code>_cabo</code></td>
+<td><code>TSCC_CANAL</code> (o Wi-SUN com a taxa de <code>TISCH_RATE_BPS</code>)</td>
+</tr>
+<tr>
+<td><code>_&lt;n&gt;cells</code></td>
+<td><code>TISCH_CELLS</code> diferente de 5, no 6TiSCH</td>
+</tr>
+<tr>
+<td><code>_estrela</code></td>
+<td><code>TSCC_TOPOLOGIA=estrela</code></td>
+</tr>
+<tr>
+<td><code>_sub_cabo</code></td>
+<td><code>TSCC_SUBESTACAO=cabo</code></td>
+</tr>
+<tr>
+<td><code>_semente&lt;n&gt;</code>, <code>_enlaces_&lt;arquivo&gt;</code></td>
+<td><code>TSCC_SEMENTE</code> e <code>TSCC_ENLACES</code></td>
+</tr>
+</tbody>
+</table>
+<p>Exemplos: <code>TISCH_CELLS=5</code> grava em <code>Co_simulacao_completa_5cells</code>; <code>MARKET_FASE=0</code>
+com a entrega ideal, em <code>Simulacao_ideal_por_barra</code>; RF Mesh em estrela com a
+subestação por cabo, em <code>Co_simulacao_completa_rfmesh_estrela_sub_cabo</code>. O comando
+<code>./run.sh saida</code> mostra o nome da configuração atual, e <code>OPENTES_SAIDA</code>, quando
+definida, substitui o nome.</p>
+<h2 id="a-pasta-de-uma-execucao">A pasta de uma execução<a class="headerlink" href="#a-pasta-de-uma-execucao" title="Permanent link">&para;</a></h2>
+<p>O <code>run.sh</code> monta a pasta de resultados ao fim de <code>market</code>, <code>centralizado</code> e
+<code>figuras</code> (e <code>./run.sh exportar</code> a refaz):</p>
+<table>
+<thead>
+<tr>
+<th>Caminho</th>
+<th>O que é</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>output/&lt;pasta&gt;/</code></td>
+<td>os resultados, no contrato de entrada da ARGOS</td>
+</tr>
+<tr>
+<td><code>output/compactados/&lt;pasta&gt;.zip</code></td>
+<td>a mesma pasta compactada, com uma única pasta externa, para enviar ao TSDQ ou abrir na página Mercado Transativo; só com <code>OPENTES_COMPACTAR=1</code>, o padrão (no console, "Compactar arquivos?")</td>
+</tr>
+<tr>
+<td><code>output/.execucao/&lt;pasta&gt;/</code></td>
+<td>pasta escondida com os arquivos como os simuladores gravam, de onde partem <code>figuras</code> e <code>exportar</code></td>
+</tr>
+</tbody>
+</table>
+<p>A pasta de resultados contém:</p>
+<table>
+<thead>
+<tr>
+<th>Caminho</th>
 <th>Conteúdo</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>result_baseline.csv</code>, <code>result_negociado.csv</code></td>
-<td><code>market</code></td>
-<td>tensão de cada fase de cada barra e potência de cada barra e porta, a cada 15 min</td>
+<td><code>LEIA-ME.md</code></td>
+<td>configuração, resultado, como abrir cada arquivo na ARGOS e a lista das figuras</td>
 </tr>
 <tr>
-<td><code>run.json</code></td>
-<td><code>market</code></td>
-<td>configuração da execução, histórico da negociação distribuída, registro de cada janela da operação, tempo de rede por ciclo e retransmissões</td>
+<td><code>dicionario_de_dados.md</code>, <code>metadados.json</code></td>
+<td>o contrato do pacote: unidades, sinais, identidades, referência temporal, grandezas disponíveis e ausentes, significado dos cenários</td>
 </tr>
 <tr>
-<td><code>msg_trace.csv</code></td>
-<td><code>market</code> com <code>omnet</code></td>
-<td>cada mensagem: remetente, destino, tamanho, atraso, perda</td>
+<td><code>eletrico/</code></td>
+<td><code>result_&lt;cenário&gt;.csv</code> e <code>topologia_&lt;cenário&gt;.json</code> de <code>baseline</code> e <code>negociado</code>, vinculados pelo SHA-256 dos bytes finais do CSV</td>
 </tr>
 <tr>
-<td><code>figuras.npz</code>, <code>history.json</code></td>
-<td><code>centralizado</code></td>
-<td>tensões, programações, λ e a trilha de cada rodada</td>
+<td><code>comunicacao/</code></td>
+<td><code>results_comunicacao.csv</code> (com <code>Tempo</code> em segundos), <code>msg_trace.csv</code>, <code>tscc_links.csv</code> e, quando a execução registrou o cadastro dos agentes, <code>config.json</code>, <code>links.json</code> e <code>posicoes.json</code>; só com a rede do projeto</td>
 </tr>
 <tr>
-<td><code>dlmp.csv</code>, <code>flexibility.csv</code></td>
-<td><code>centralizado</code></td>
-<td>preço locacional por porta e intervalo, e quanto cada porta deslocou</td>
-</tr>
-<tr>
-<td><code>transactions.csv</code>, <code>market_series.csv</code></td>
-<td><code>centralizado</code></td>
-<td>energia e custo nos mercados bilateral e spot, no dia e por intervalo</td>
+<td><code>mercado/</code></td>
+<td><code>market_series.csv</code>, <code>transactions.csv</code>, <code>dlmp.csv</code> e <code>flexibility.csv</code>, com as colunas abaixo</td>
 </tr>
 <tr>
 <td><code>figuras/</code></td>
-<td><code>figuras</code></td>
 <td>as figuras (<a href="../../how-to-guides/generate-figures/#os-arquivos">Gerar as figuras</a>)</td>
 </tr>
 </tbody>
 </table>
-<p>Fora das pastas de resultado, <code>output/console/</code> guarda a saída completa de cada
-execução feita pelo console.</p>
+<p>A exportação (<code>cli/exportar_tsdq.py</code>) não cria dado. As colunas do CSV elétrico
+usam o nome exato de cada elemento na topologia, e uma coluna sem elemento
+correspondente interrompe a exportação. Uma grandeza que o simulador não
+registrou, como a potência reativa ou as correntes, fica fora do pacote e é
+declarada como ausente no dicionário. O pacote só é gravado depois de passar na
+validação (estrutura, unicidade, SHA-256, referências da topologia, fases,
+reconciliação comercial e contadores da comunicação).</p>
+<p>Em <code>output/.execucao/&lt;pasta&gt;/</code> ficam <code>result_&lt;cenário&gt;.csv</code> com as colunas originais
+do Mosaik, <code>run.json</code>, <code>figuras.npz</code>, <code>history.json</code>, os arquivos do mercado e da
+comunicação, <code>agentes_rede.json</code> (o nó de rádio de cada agente) e
+<code>configuracao.env</code>, com as variáveis da execução. O <code>run.json</code>, o <code>figuras.npz</code>
+e o <code>history.json</code> só existem ali, e sem eles <code>figuras</code> e <code>exportar</code> não
+funcionam; os demais repetem, com as colunas originais, o que está na pasta de
+resultados. Ficam fora dela porque a ARGOS rejeita um <code>.zip</code> com os nomes que
+reconhece (como <code>result_negociado.csv</code>) fora de <code>mercado/</code> e <code>eletrico/</code>. Ao
+apagar uma execução, apague as duas pastas. Pastas geradas antes desta
+organização (com <code>output/bruto/</code>) passam para ela no próximo comando que as usar.</p>
 <h2 id="colunas">Colunas<a class="headerlink" href="#colunas" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2085,7 +2295,7 @@ unidade monetária (<a href="../../explanation/market-model/">O modelo de mercad
     <span class="md-icon" title="Última atualização">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="10 de novembro de 2026 21:58:15 UTC">10 de novembro de 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="9 de dezembro de 2026 21:32:34 UTC">9 de dezembro de 2026</span>
   </span>
 
     

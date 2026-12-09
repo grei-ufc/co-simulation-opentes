@@ -1338,7 +1338,7 @@
   <span class="md-ellipsis">
     
   
-    Rede elétrica (grid-opentes)
+    Rede elétrica (tsre-der-opentes)
   
 
     
@@ -1366,7 +1366,7 @@
   <span class="md-ellipsis">
     
   
-    Agentes (pade-opentes)
+    Agentes (tteso-agents-opentes)
   
 
     
@@ -1403,6 +1403,8 @@
   
     
     
+      
+        
       
         
       
@@ -1474,6 +1476,34 @@
     
   
     A plataforma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explanation/repositories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organização dos repositórios
   
 
     
@@ -1795,6 +1825,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#a-rede-de-comunicacao-no-laco-do-mosaik" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A rede de comunicação no laço do Mosaik
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#codigo-dos-times-por-submodulo-git" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Código dos times por submódulo git
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#adaptador-do-opendss-atualizado-para-o-do-tsre" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1993,6 +2045,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#a-rede-de-comunicacao-no-laco-do-mosaik" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A rede de comunicação no laço do Mosaik
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#codigo-dos-times-por-submodulo-git" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Código dos times por submódulo git
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#adaptador-do-opendss-atualizado-para-o-do-tsre" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2133,6 +2207,80 @@
 <h1 id="changelog">Changelog<a class="headerlink" href="#changelog" title="Permanent link">&para;</a></h1>
 <p>As mudanças entram no <code>main</code> por pull request. A lista abaixo resume cada um,
 do mais recente ao mais antigo.</p>
+<h2 id="a-rede-de-comunicacao-no-laco-do-mosaik">A rede de comunicação no laço do Mosaik<a class="headerlink" href="#a-rede-de-comunicacao-no-laco-do-mosaik" title="Permanent link">&para;</a></h2>
+<ul>
+<li>O simulador de comunicação passa a ser um simulador do Mosaik, o <code>Comunicacao</code>
+  (<code>teams/tscc-com-opentes/mosaik-dir/omnet_consulta.py</code>, contêiner
+  <code>comunicacao</code>), no mesmo laço dos agentes, do OpenDSS e do coletor. O OMNeT++
+  (contêiner <code>omnet</code>) roda em processo e laço próprios e se comunica apenas com
+  ele, por ZeroMQ. Antes, os agentes consultavam o OMNeT++ diretamente, por fora
+  do Mosaik.</li>
+<li>Cada agente que usa o meio é uma entidade <code>AgenteRede</code> do simulador dos
+  agentes, ligada a um <code>No</code> do simulador de comunicação. As mensagens saem em
+  <code>msg_out</code>, e os relatórios de entrega voltam em <code>msg_in</code>. Como a negociação
+  acontece dentro de um passo de 15 min, os dois simuladores ficam num
+  <code>world.group()</code> com a volta <code>weak</code>, o simulador dos agentes passa a ser
+  <code>hybrid</code> e o laço se repete no mesmo instante.</li>
+<li>O resultado não muda, com 42 rodadas, os 95 intervalos de operação com 33
+  corrigidos, o mesmo resultado elétrico e o ciclo 3 entre 472 e 541 s de rede,
+  com a 6TiSCH da tese e com o Wi-SUN FAN. O atraso deixa de ser esperado em
+  relógio real, e a passada negociada cai de 24 para menos de 3 min.</li>
+<li><code>teams/</code> passa a ter os cinco componentes, os quatro submódulos e o cenário
+  <code>teams/mosaik-opentes</code> (antes em <code>temp/</code>). Cada contêiner é construído pelo
+  Dockerfile do time, e por isso o dos agentes vai para o <code>tteso-agents-opentes</code>
+  e o do simulador de comunicação para o <code>mosaik-dir</code> do TSCC. A pasta <code>temp/</code>
+  deixa de existir, e com ela o servidor 6TiSCH de referência (<code>COMM=tese</code>).</li>
+<li>As branches de integração dos times passam a guardar só o que a co-simulação
+  usa, e o restante continua no <code>main</code> de cada um. O <code>market_opentes</code> lê o caso
+  IEEE 13 do TSRE, a única cópia.</li>
+<li>A rede do TSCC fica com sete canais, todos montados sobre o caso: 6TiSCH com
+  TSCH e Wi-SUN FAN, do modelo da tese, e RF Mesh, PLC, 4G, 5G e cabo, de taxa
+  fixa. Saem o <code>Link_6TiSCH</code> e o <code>Link_WiSUN</code> de taxa fixa, que tinham o nome das
+  tecnologias da tese sem o MAC do rádio, os canais das topologias genéricas
+  do TSCC e o <code>TISCH_MAC</code>, que repetia o <code>TSCC_CANAL=Link_WiSUN_FAN</code>.</li>
+</ul>
+<h2 id="codigo-dos-times-por-submodulo-git">Código dos times por submódulo git<a class="headerlink" href="#codigo-dos-times-por-submodulo-git" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A rede do TSCC entra pelo submódulo <code>teams/tscc-com-opentes</code> (serviço
+  <code>comm-tscc</code>, <code>NET_BACKEND=omnet COMM=tscc</code>), com o modo de consulta por
+  mensagem e os canais da tese (<code>Link_6TiSCH_TSCH</code>, <code>Link_WiSUN_FAN</code>), publicados
+  pelo TSCC na <code>integration-tscc</code>. Os canais do TSCC continuam
+  disponíveis (<code>TSCC_CANAL</code>), e a topologia e a subestação são opções
+  (<code>TSCC_TOPOLOGIA</code>, <code>TSCC_SUBESTACAO</code>). Com os canais da tese e a mesma
+  topologia de rádio, as 2.978 mensagens de um dia de mercado têm o mesmo
+  atraso e a mesma perda que no <code>comm-opentes</code>, e o mercado converge nas mesmas 42
+  rodadas com o mesmo resultado elétrico.</li>
+<li>O console ganha a rede do TSCC no menu de rede, com canal, topologia e
+  subestação.</li>
+<li><code>market_opentes</code>: o solver refaz com ênfase numérica quando o CPLEX não chega
+  ao ótimo (base singular no DSO com 3 cenários por prosumidor).</li>
+<li>O código de cada time entra por submódulo em <code>teams/</code>, que segue a branch
+  <code>integration-&lt;time&gt;</code> do repositório do time (<code>.gitmodules</code>): <code>tsre-der-opentes</code>,
+  <code>tteso-market-opentes</code>, <code>tteso-agents-opentes</code> e <code>tscc-com-opentes</code>. Enquanto
+  a branch não existe, o submódulo fica no commit do <code>main</code> do time.</li>
+<li>Saem as cópias: <code>simulators/market-opentes/</code>, <code>simulators/pade-opentes/pade/</code>
+  e <code>agents/</code>, e <code>simulators/grid-opentes/src/simulators/opendss/</code> com o
+  <code>opendss_simulator.py</code>. A pasta <code>simulators/</code> deixa de existir: <code>teams/</code> faz o
+  papel dela, e <code>grid-opentes/</code>, <code>pade-opentes/</code>, <code>mosaik-opentes/</code> e
+  <code>comm-opentes/</code> (as imagens e o código de ligação da integração) vão para <code>temp/</code>, pasta
+  provisória que se esvazia à medida que cada time absorve a sua parte
+  (<code>temp/README.md</code>). O contêiner <code>grid</code> roda o adaptador do TSRE direto
+  (<code>python -m simulators.opendss.api_opendss</code>), e a imagem <code>pade</code> instala o
+  <code>pade-agents==3.0</code> do PyPI.</li>
+<li>A rede elétrica passa para <code>teams/tsre-der-opentes</code>, na branch
+  <code>integration-tsre</code>, reduzida ao que o caso usa: o adaptador do OpenDSS, o
+  coletor do TSRE, o caso IEEE 13 e as ferramentas que o geram. Os contêineres
+  <code>grid</code> e <code>collector</code> deixam de usar <code>temp/grid-opentes</code> e o coletor antigo.</li>
+<li>O coletor do TSRE grava <code>NaN</code> na fase que a barra não tem, no lugar de <code>0.0</code>,
+  porque a ARGOS do TSDQ lê <code>0.0</code> como tensão crítica.</li>
+<li>Novo comando <code>opentes submodulos [atualizar]</code>, e o <code>run.sh</code> passa a esperar o
+  <code>grid</code> ficar pronto, pelo log, antes de subir o Mosaik.</li>
+<li>Página nova: <a href="../explanation/repositories/">Organização dos repositórios</a>.</li>
+<li>Resultados conferidos contra o <code>main</code> e contra a referência de 21/10/2026:
+  por fase e por barra, mesmas rodadas (42 e 48) e potências, tensões com
+  diferença máxima de 2e-9 pu; <code>neutro</code> idêntico; saídas do <code>centralizado</code>
+  idênticas.</li>
+</ul>
 <h2 id="adaptador-do-opendss-atualizado-para-o-do-tsre">Adaptador do OpenDSS atualizado para o do TSRE<a class="headerlink" href="#adaptador-do-opendss-atualizado-para-o-do-tsre" title="Permanent link">&para;</a></h2>
 <ul>
 <li>O adaptador do OpenDSS (<code>simulators/grid-opentes/src/simulators/opendss/</code>)
@@ -2161,8 +2309,8 @@ do mais recente ao mais antigo.</p>
   agentes sem corrida.</li>
 <li>Console interativo no <code>./run.sh</code> e o comando <code>opentes</code>.</li>
 <li>Diagnóstico da 6TiSCH e retransmissão na verificação de operação.</li>
-<li>Wi-SUN FAN como alternativa à 6TiSCH (<code>TISCH_MAC=wisun</code>) e fatias por enlace
-  configuráveis (<code>TISCH_CELLS</code>).</li>
+<li>Wi-SUN FAN como alternativa à 6TiSCH (<code>TISCH_MAC=wisun</code>) e número de <em>cells</em>
+  por enlace configurável (<code>TISCH_CELLS</code>).</li>
 <li>Limpeza do repositório: só o mercado sobre a IEEE 13.</li>
 </ul>
 <h2 id="9-01102026-site-de-documentacao">#9, 01/10/2026: site de documentação<a class="headerlink" href="#9-01102026-site-de-documentacao" title="Permanent link">&para;</a></h2>
@@ -2221,7 +2369,7 @@ do mais recente ao mais antigo.</p>
     <span class="md-icon" title="Última atualização">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="16 de novembro de 2026 23:31:00 UTC">16 de novembro de 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2 de dezembro de 2026 22:26:38 UTC">2 de dezembro de 2026</span>
   </span>
 
     

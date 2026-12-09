@@ -1438,7 +1438,7 @@
   <span class="md-ellipsis">
     
   
-    Rede elétrica (grid-opentes)
+    Rede elétrica (tsre-der-opentes)
   
 
     
@@ -1466,7 +1466,7 @@
   <span class="md-ellipsis">
     
   
-    Agentes (pade-opentes)
+    Agentes (tteso-agents-opentes)
   
 
     
@@ -1503,6 +1503,8 @@
   
     
     
+      
+        
       
         
       
@@ -1574,6 +1576,34 @@
     
   
     A plataforma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="explanation/repositories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organização dos repositórios
   
 
     
@@ -2019,31 +2049,32 @@
 
 
 <h1 id="co-simulation-opentes">co-simulation-opentes<a class="headerlink" href="#co-simulation-opentes" title="Permanent link">&para;</a></h1>
-<p><strong>Plataforma de co-simulação multidomínio do OpenTES, aplicada a um mercado transativo por fase sobre a IEEE 13 barras</strong></p>
-<p>co-simulation-opentes reúne num só ambiente os simuladores das equipes do
-projeto <a href="https://github.com/grei-ufc/general-opentes">OpenTES</a>: os agentes do
+<p>Plataforma de co-simulação multidomínio do OpenTES, aplicada a um mercado transativo por fase sobre a IEEE 13 barras.</p>
+<p>O co-simulation-opentes reúne num só ambiente os simuladores das equipes do
+projeto <a href="https://github.com/grei-ufc/general-opentes">OpenTES</a>, que são os agentes do
 <a href="https://github.com/grei-ufc/pade">PADE</a>, a rede de comunicação no
 <a href="https://omnetpp.org/">OMNeT++</a>, a rede elétrica no
 <a href="https://www.epri.com/pages/sa/opendss">OpenDSS</a> (via
 <a href="https://github.com/PauloRadatz/py_dss_interface">py-dss-interface</a>) e o
-orquestrador <a href="https://mosaik.readthedocs.io/">mosaik</a>, cada um no seu contêiner.</p>
+orquestrador <a href="https://mosaik.readthedocs.io/">Mosaik</a>, cada um no seu contêiner.</p>
 <p>O caso de aplicação é um mercado transativo. Prosumidores com baterias negociam
-a programação do dia seguinte com o operador da rede, e um <strong>preço sombra por
-fase</strong> coordena os dois lados para que a tensão de cada fase fique entre 0,97 e
+a programação do dia seguinte com o operador da distribuição, e um preço sombra
+por fase coordena os dois lados para que a tensão de cada fase fique entre 0,97 e
 1,03 pu. O mecanismo vem da tese de Lucas S. Melo (UFC, 2022), formulada para uma
-rede equilibrada; aqui ele é levado à IEEE 13, que é desequilibrada, e a análise
-passa a ser por fase.</p>
+rede equilibrada. Aqui ele é aplicado à IEEE 13, que é desequilibrada, e a
+análise passa a ser por fase.</p>
 <h2 id="o-que-o-projeto-permite">O que o projeto permite<a class="headerlink" href="#o-que-o-projeto-permite" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Rodar a negociação do mercado entre agentes PADE que trocam mensagens FIPA-ACL</li>
-<li>Passar cada mensagem por um modelo de rede: entrega ideal, perda sorteada,
-  6TiSCH ou Wi-SUN FAN no OMNeT++</li>
+<li>Passar cada mensagem por um modelo de rede, com entrega ideal, perda sorteada
+  ou um dos sete canais do OMNeT++ (6TiSCH com TSCH, Wi-SUN FAN, RF Mesh, PLC,
+  4G, 5G e cabo)</li>
 <li>Conferir a programação negociada no fluxo de potência completo do OpenDSS, a
   cada 15 minutos, com a demanda realizada</li>
 <li>Comparar a análise por barra (a da tese) com a análise por fase, e o inversor
   de quatro fios com o de três</li>
-<li>Rodar a mesma negociação sem agentes nem mosaik, para separar o risco numérico
-  do risco de comunicação</li>
+<li>Rodar a mesma negociação sem agentes nem Mosaik, para separar o efeito
+  numérico do efeito da comunicação</li>
 <li>Gerar as figuras de tensão, preço sombra, negociação, mercados e comunicação</li>
 <li>Operar tudo por um console interativo ou por comandos (<code>opentes market</code>)</li>
 </ul>
@@ -2087,9 +2118,9 @@ médio de 0,00044 pu. Os detalhes estão em <a href="results/">Resultados</a>.</
 <a href="getting-started/first-simulation/">Primeira Simulação</a> para o fluxo completo.
 O console está em <a href="tutorials/console/">Usando o console</a>.</p>
 <h2 id="quem-fez">Quem fez<a class="headerlink" href="#quem-fez" title="Permanent link">&para;</a></h2>
-<p>Trabalho do time <strong>TTESO</strong> do OpenTES, no
+<p>Trabalho do time TTESO do OpenTES, no
 <a href="https://github.com/grei-ufc">GREI</a> (Grupo de Redes Elétricas Inteligentes da
-Universidade Federal do Ceará), sobre componentes das equipes do projeto:</p>
+Universidade Federal do Ceará), sobre componentes das equipes do projeto.</p>
 <table>
 <thead>
 <tr>
@@ -2101,24 +2132,26 @@ Universidade Federal do Ceará), sobre componentes das equipes do projeto:</p>
 <tbody>
 <tr>
 <td>TSCC</td>
-<td>rede de comunicação e a ponte com o mosaik</td>
-<td><code>simulators/comm-opentes</code>, <code>simulators/mosaik-opentes</code></td>
+<td>rede de comunicação, com o OMNeT++ e o simulador Mosaik de comunicação</td>
+<td>submódulo <code>teams/tscc-com-opentes</code></td>
 </tr>
 <tr>
 <td>TSRE</td>
 <td>rede elétrica, sistemas fotovoltaicos e o simulador OpenDSS</td>
-<td><code>simulators/grid-opentes</code></td>
+<td>submódulo <code>teams/tsre-der-opentes</code></td>
 </tr>
 <tr>
 <td>TTESO</td>
 <td>agentes, otimização, mercado transativo e a integração</td>
-<td><code>simulators/pade-opentes</code>, <code>simulators/market-opentes</code></td>
+<td>submódulos <code>teams/tteso-market-opentes</code> e <code>teams/tteso-agents-opentes</code>; o cenário Mosaik, em <code>teams/mosaik-opentes</code></td>
 </tr>
 </tbody>
 </table>
-<p>O mercado e os agentes também têm repositórios próprios, que rodam sem os outros
-simuladores: <a href="https://grei-ufc.github.io/tteso-market-opentes/">tteso-market-opentes</a>
-e <a href="https://grei-ufc.github.io/tteso-agents-opentes/">tteso-agents-opentes</a>.</p>
+<p>O código de cada time entra aqui por submódulo git, sem cópia (ver
+<a href="explanation/repositories/">Organização dos repositórios</a>). O mercado e os
+agentes também rodam sem os outros simuladores, nos repositórios
+<a href="https://grei-ufc.github.io/tteso-market-opentes/">tteso-market-opentes</a> e
+<a href="https://grei-ufc.github.io/tteso-agents-opentes/">tteso-agents-opentes</a>.</p>
 <h2 id="licenca">Licença<a class="headerlink" href="#licenca" title="Permanent link">&para;</a></h2>
 <p>MIT License, Smart Grids Research Group - UFC (Universidade Federal do Ceará), 2025</p>
 
@@ -2141,7 +2174,7 @@ e <a href="https://grei-ufc.github.io/tteso-agents-opentes/">tteso-agents-opente
     <span class="md-icon" title="Última atualização">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="10 de novembro de 2026 21:58:15 UTC">10 de novembro de 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2 de dezembro de 2026 22:26:38 UTC">2 de dezembro de 2026</span>
   </span>
 
     

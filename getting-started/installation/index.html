@@ -1454,7 +1454,7 @@
   <span class="md-ellipsis">
     
   
-    Rede elétrica (grid-opentes)
+    Rede elétrica (tsre-der-opentes)
   
 
     
@@ -1482,7 +1482,7 @@
   <span class="md-ellipsis">
     
   
-    Agentes (pade-opentes)
+    Agentes (tteso-agents-opentes)
   
 
     
@@ -1519,6 +1519,8 @@
   
     
     
+      
+        
       
         
       
@@ -1590,6 +1592,34 @@
     
   
     A plataforma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../explanation/repositories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organização dos repositórios
   
 
     
@@ -2088,31 +2118,37 @@
 <h1 id="instalacao">Instalação<a class="headerlink" href="#instalacao" title="Permanent link">&para;</a></h1>
 <h2 id="requisitos">Requisitos<a class="headerlink" href="#requisitos" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Docker</strong> e <strong>Docker Compose</strong>. Cada simulador roda no seu contêiner, e nada
-  além disso é instalado no host.</li>
-<li><strong>IBM CPLEX</strong>, o solver dos modelos de otimização. A licença acadêmica é
-  pessoal (gratuita pelo IBM Academic Initiative), então ele não está no
-  repositório nem nas imagens: é montado do host em tempo de execução.</li>
-<li><strong>Python 3.12 e <a href="https://github.com/astral-sh/uv">uv</a></strong>, só para o ambiente
-  local opcional (ver abaixo) e para esta documentação.</li>
+<li>Docker e Docker Compose. Cada simulador roda no seu contêiner, e nada além
+  disso é instalado no host.</li>
+<li>IBM CPLEX, o solver dos modelos de otimização. A licença acadêmica é pessoal
+  (gratuita pelo IBM Academic Initiative), e por isso ele não está no
+  repositório nem nas imagens e é montado do host em tempo de execução.</li>
+<li>Python 3.12 e <a href="https://github.com/astral-sh/uv">uv</a>, só para o ambiente local
+  opcional (ver abaixo) e para esta documentação.</li>
 </ul>
 <h2 id="obter-e-construir">Obter e construir<a class="headerlink" href="#obter-e-construir" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/grei-ufc/co-simulation-opentes
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>--recurse-submodules<span class="w"> </span>https://github.com/grei-ufc/co-simulation-opentes
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>co-simulation-opentes
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>docker<span class="w"> </span>compose<span class="w"> </span>build<span class="w">        </span><span class="c1"># uma vez, ou depois de mudar um Dockerfile</span>
 </span></code></pre></div>
+<p>O <code>--recurse-submodules</code> baixa o código dos times, que fica em <code>teams/</code> (ver
+<a href="../../explanation/repositories/">Organização dos repositórios</a>). Num clone feito
+sem ele, rode <code>git submodule update --init</code>, e o <code>run.sh</code> avisa se algum
+submódulo estiver vazio.</p>
 <p>O primeiro <code>build</code> compila o OMNeT++ e leva alguns minutos. São construídas
-quatro imagens: <code>opentes/comm</code>, <code>opentes/grid</code>, <code>opentes/pade</code> e
-<code>opentes/mosaik</code> (esta última serve também ao coletor e às figuras). Os
-serviços estão em <a href="../../reference/docker-services/">Serviços Docker</a>.</p>
+cinco imagens, cada uma pelo Dockerfile de um time, <code>opentes/omnet</code> e
+<code>opentes/comunicacao</code> (TSCC), <code>opentes/grid</code> (TSRE, serve também ao coletor),
+<code>opentes/pade</code> (TTESO) e <code>opentes/mosaik</code> (o cenário, que serve também às
+figuras). Os serviços estão em <a href="../../reference/docker-services/">Serviços Docker</a>.</p>
 <h2 id="apontar-o-cplex">Apontar o CPLEX<a class="headerlink" href="#apontar-o-cplex" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">CPLEX_HOME</span><span class="o">=</span><span class="nv">$HOME</span>/IBM/CPLEX_Studio2211/cplex
 </span></code></pre></div>
 <p>O <code>run.sh</code> confere se <code>$CPLEX_HOME/bin/x86-64_linux/cplex</code> existe antes de
-qualquer comando que otimize, e para com uma mensagem se não existir. O console
-guarda esse caminho na configuração, então dentro dele basta informá-lo uma vez.</p>
+qualquer comando que otimize, e interrompe a execução com uma mensagem se não
+existir. O console guarda esse caminho na configuração, e por isso basta
+informá-lo uma vez.</p>
 <h2 id="o-comando-opentes-opcional">O comando <code>opentes</code> (opcional)<a class="headerlink" href="#o-comando-opentes-opcional" title="Permanent link">&para;</a></h2>
-<p>Para chamar a plataforma de qualquer pasta:</p>
+<p>Um link simbólico permite chamar a plataforma de qualquer pasta.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ln<span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/run.sh"</span><span class="w"> </span>~/.local/bin/opentes
 </span></code></pre></div>
 <p>Depois disso, <code>opentes</code> abre o console e <code>opentes market</code> roda a co-simulação.
@@ -2126,10 +2162,10 @@ como pronto, siga para a <a href="../first-simulation/">Primeira Simulação</a>
 <h2 id="ambiente-python-local-opcional">Ambiente Python local (opcional)<a class="headerlink" href="#ambiente-python-local-opcional" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>uv<span class="w"> </span>sync
 </span></code></pre></div>
-<p>Cria um <code>.venv</code> com o PADE e o grid como dependências editáveis, útil para o
-autocomplete da IDE e para rodar scripts fora dos contêineres. A co-simulação em
-si roda nos contêineres: o OMNeT++ é C++, e o OpenDSS da imagem é o caminho
-testado.</p>
+<p>O comando cria um <code>.venv</code> com o PADE e o grid como dependências editáveis, útil
+para o autocompletar da IDE e para rodar scripts fora dos contêineres. A
+co-simulação em si roda nos contêineres, porque o OMNeT++ é C++ e o OpenDSS da
+imagem é o caminho testado.</p>
 
 
 
@@ -2150,7 +2186,7 @@ testado.</p>
     <span class="md-icon" title="Última atualização">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="10 de novembro de 2026 21:58:15 UTC">10 de novembro de 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2 de dezembro de 2026 22:26:38 UTC">2 de dezembro de 2026</span>
   </span>
 
     

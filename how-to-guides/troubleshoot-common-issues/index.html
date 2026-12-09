@@ -1059,10 +1059,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#timeout-aguardando-os-agentes-pade-ou-o-coletor-ou-o-servidor-6tisch" class="md-nav__link">
+  <a href="#timeout-aguardando-os-agentes-pade-ou-o-coletor-ou-o-omnet" class="md-nav__link">
     <span class="md-ellipsis">
       
-        !! timeout aguardando os agentes PADE (ou o coletor, ou o servidor 6TiSCH)
+        !! timeout aguardando os agentes PADE (ou o coletor, ou o OMNeT++)
       
     </span>
   </a>
@@ -1070,10 +1070,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#o-grid-ou-o-coletor-morrem-logo-depois-de-subir" class="md-nav__link">
+  <a href="#um-simulador-encerra-logo-depois-de-subir" class="md-nav__link">
     <span class="md-ellipsis">
       
-        O grid ou o coletor morrem logo depois de subir
+        Um simulador encerra logo depois de subir
       
     </span>
   </a>
@@ -1092,10 +1092,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-negociacao-com-a-6tisch-parece-parada" class="md-nav__link">
+  <a href="#a-negociacao-parece-parada" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A negociação com a 6TiSCH parece parada
+        A negociação parece parada
       
     </span>
   </a>
@@ -1476,7 +1476,7 @@
   <span class="md-ellipsis">
     
   
-    Rede elétrica (grid-opentes)
+    Rede elétrica (tsre-der-opentes)
   
 
     
@@ -1504,7 +1504,7 @@
   <span class="md-ellipsis">
     
   
-    Agentes (pade-opentes)
+    Agentes (tteso-agents-opentes)
   
 
     
@@ -1541,6 +1541,8 @@
   
     
     
+      
+        
       
         
       
@@ -1612,6 +1614,34 @@
     
   
     A plataforma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../explanation/repositories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organização dos repositórios
   
 
     
@@ -1985,10 +2015,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#timeout-aguardando-os-agentes-pade-ou-o-coletor-ou-o-servidor-6tisch" class="md-nav__link">
+  <a href="#timeout-aguardando-os-agentes-pade-ou-o-coletor-ou-o-omnet" class="md-nav__link">
     <span class="md-ellipsis">
       
-        !! timeout aguardando os agentes PADE (ou o coletor, ou o servidor 6TiSCH)
+        !! timeout aguardando os agentes PADE (ou o coletor, ou o OMNeT++)
       
     </span>
   </a>
@@ -1996,10 +2026,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#o-grid-ou-o-coletor-morrem-logo-depois-de-subir" class="md-nav__link">
+  <a href="#um-simulador-encerra-logo-depois-de-subir" class="md-nav__link">
     <span class="md-ellipsis">
       
-        O grid ou o coletor morrem logo depois de subir
+        Um simulador encerra logo depois de subir
       
     </span>
   </a>
@@ -2018,10 +2048,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-negociacao-com-a-6tisch-parece-parada" class="md-nav__link">
+  <a href="#a-negociacao-parece-parada" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A negociação com a 6TiSCH parece parada
+        A negociação parece parada
       
     </span>
   </a>
@@ -2131,50 +2161,61 @@
 
 <h1 id="problemas-comuns">Problemas comuns<a class="headerlink" href="#problemas-comuns" title="Permanent link">&para;</a></h1>
 <h2 id="cplex-nao-encontrado"><code>!! CPLEX nao encontrado</code><a class="headerlink" href="#cplex-nao-encontrado" title="Permanent link">&para;</a></h2>
-<p>O <code>run.sh</code> não achou <code>$CPLEX_HOME/bin/x86-64_linux/cplex</code>. Defina a variável
-apontando para a pasta <code>cplex</code> da instalação (a que contém <code>bin/</code>):</p>
+<p>O <code>run.sh</code> não encontrou <code>$CPLEX_HOME/bin/x86-64_linux/cplex</code>. Defina a variável
+com a pasta <code>cplex</code> da instalação, a que contém <code>bin/</code>.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">CPLEX_HOME</span><span class="o">=</span><span class="nv">$HOME</span>/IBM/CPLEX_Studio2211/cplex
 </span></code></pre></div>
-<p>No console, use <code>c</code> e o item "Caminho do CPLEX"; ele fica guardado em
+<p>No console, use <code>c</code> e o item "Caminho do CPLEX", que fica guardado em
 <code>.opentes.env</code>.</p>
-<h2 id="timeout-aguardando-os-agentes-pade-ou-o-coletor-ou-o-servidor-6tisch"><code>!! timeout aguardando os agentes PADE</code> (ou o coletor, ou o servidor 6TiSCH)<a class="headerlink" href="#timeout-aguardando-os-agentes-pade-ou-o-coletor-ou-o-servidor-6tisch" title="Permanent link">&para;</a></h2>
-<p>O <code>run.sh</code> espera cada contêiner anunciar no log que está pronto: 120 s para os
-agentes, 60 s para o coletor e 900 s para o servidor de rede, que compila o
-OMNeT++ na primeira vez. Se o tempo estourar:</p>
+<h2 id="timeout-aguardando-os-agentes-pade-ou-o-coletor-ou-o-omnet"><code>!! timeout aguardando os agentes PADE</code> (ou o coletor, ou o OMNeT++)<a class="headerlink" href="#timeout-aguardando-os-agentes-pade-ou-o-coletor-ou-o-omnet" title="Permanent link">&para;</a></h2>
+<p>O <code>run.sh</code> espera que cada contêiner informe no log que está pronto, por até
+120 s para os agentes, 60 s para o coletor, 120 s para o simulador de
+comunicação e 900 s para o OMNeT++, que compila na primeira vez. Quando esse
+tempo se esgota, em geral um dos passos abaixo resolve.</p>
 <ol>
-<li>veja o log do serviço: <code>docker compose logs pade</code> (ou <code>collector</code>, <code>comm</code>);</li>
-<li>derrube o que sobrou de uma execução anterior: tecla <code>x</code> no console, ou
-   <code>docker compose down --remove-orphans</code>;</li>
-<li>se mudou um Dockerfile ou dependência, reconstrua: <code>docker compose build</code>.</li>
+<li>Veja o log do serviço com <code>docker compose logs pade</code> (ou <code>collector</code>,
+   <code>comunicacao</code>, <code>omnet</code>).</li>
+<li>Encerre o que restou de uma execução anterior, com a tecla <code>x</code> no console ou
+   com <code>docker compose down --remove-orphans</code>.</li>
+<li>Se um Dockerfile ou uma dependência mudou, reconstrua as imagens com
+   <code>docker compose build</code>.</li>
 </ol>
-<h2 id="o-grid-ou-o-coletor-morrem-logo-depois-de-subir">O grid ou o coletor morrem logo depois de subir<a class="headerlink" href="#o-grid-ou-o-coletor-morrem-logo-depois-de-subir" title="Permanent link">&para;</a></h2>
-<p>Os simuladores <code>--remote</code> (<code>grid</code> e <code>collector</code>) aceitam <strong>uma única</strong> conexão
-mosaik e encerram depois dela. Um teste de prontidão por TCP, um <code>nc</code> ou um
-<code>curl</code> na porta consome essa conexão e mata o simulador. Não sonde as portas: o
-<code>run.sh</code> detecta a prontidão pelo log e sobe contêineres novos a cada passada.</p>
+<h2 id="um-simulador-encerra-logo-depois-de-subir">Um simulador encerra logo depois de subir<a class="headerlink" href="#um-simulador-encerra-logo-depois-de-subir" title="Permanent link">&para;</a></h2>
+<p>Os simuladores <code>--remote</code> (<code>grid</code>, <code>collector</code> e <code>comunicacao</code>) aceitam uma única
+conexão Mosaik e encerram depois dela. Um teste de prontidão por TCP, um <code>nc</code> ou
+um <code>curl</code> na porta consome essa conexão e encerra o simulador. Não sonde as
+portas, porque o <code>run.sh</code> detecta a prontidão pelo log e sobe contêineres novos
+a cada passada.</p>
 <h2 id="segfault-do-opendss-no-conteiner">Segfault do OpenDSS no contêiner<a class="headerlink" href="#segfault-do-opendss-no-conteiner" title="Permanent link">&para;</a></h2>
 <p>A engine do OpenDSS da imagem falha se o contêiner não rodar como root. Não use
 <code>--user</code> no <code>docker compose run</code>. O <code>run.sh</code> roda como root e devolve a posse dos
 arquivos de <code>output/</code> a quem o chamou, ao final.</p>
-<h2 id="a-negociacao-com-a-6tisch-parece-parada">A negociação com a 6TiSCH parece parada<a class="headerlink" href="#a-negociacao-com-a-6tisch-parece-parada" title="Permanent link">&para;</a></h2>
-<p>Sem <code>NET_TIME_SCALE=0.02</code>, cada rodada espera em relógio real todo o atraso da
-rede, que passa de 500 s no ciclo 3. Com <code>0.02</code>, a co-simulação inteira leva
-de 17 a 18 minutos com 2 fatias por enlace.</p>
+<h2 id="a-negociacao-parece-parada">A negociação parece parada<a class="headerlink" href="#a-negociacao-parece-parada" title="Permanent link">&para;</a></h2>
+<p>Com a rede do projeto, o atraso das mensagens é tempo simulado, e a negociação
+do dia seguinte termina em cerca de 2 minutos. Ela só espera em relógio real
+quando uma mensagem se perde, caso em que o agente aguarda <code>MARKET_ROUND_TIMEOUT</code>
+(15 s) antes de retransmitir. Nos canais de taxa fixa (<code>RFMesh</code>, <code>PLC</code>...), com
+perda pela distância, essa espera pode somar muitos minutos, e o andamento
+aparece em <code>docker compose logs pade</code>.</p>
 <h2 id="wi-sun-a-300-kbps-nao-fecha">Wi-SUN a 300 kbps não fecha<a class="headerlink" href="#wi-sun-a-300-kbps-nao-fecha" title="Permanent link">&para;</a></h2>
-<p>É o resultado esperado na IEEE 13: com a sensibilidade menor, a ligação da
-subestação ao resto do alimentador depende de enlaces com erro alto, as
-mensagens grandes não atravessam e o concentrador esgota as retentativas. Use 50
-ou 150 kbps (<a href="../../results/#comparacao-de-redes-6tisch-com-mais-fatias-e-wi-sun-fan">Resultados</a>).</p>
+<p>O resultado é esperado na IEEE 13. Com a sensibilidade menor, a rede fica com 38
+enlaces, a ligação da subestação ao resto do alimentador depende de enlaces com
+PER alto, assinaturas do despacho se perdem e o concentrador esgota as
+retentativas na operação. A negociação pode até convergir, mas o despacho termina
+no tempo limite. Use 50 ou 150 kbps
+(<a href="../../results/#comparacao-de-redes-numero-de-cells-da-6tisch-e-wi-sun-fan">Resultados</a>).</p>
 <h2 id="figuras-faltando">Figuras faltando<a class="headerlink" href="#figuras-faltando" title="Permanent link">&para;</a></h2>
-<p>Cada figura é pulada quando falta o arquivo de que depende, com a mensagem
+<p>Cada figura é omitida quando falta o arquivo de que depende, com a mensagem
 <code>sem &lt;arquivo&gt;; pulando ...</code>. Rode <code>centralizado</code> e <code>market</code> na mesma
 configuração antes de <code>figuras</code>
 (<a href="../generate-figures/#de-qual-execucao">Gerar as figuras</a>).</p>
 <h2 id="resultados-de-configuracoes-diferentes-misturados">Resultados de configurações diferentes misturados<a class="headerlink" href="#resultados-de-configuracoes-diferentes-misturados" title="Permanent link">&para;</a></h2>
-<p>Pela linha de comando, sem <code>OPENTES_SAIDA</code>, toda execução por fase grava em
-<code>output/market/</code>. O <code>run.json</code> registra a configuração com que foi gerado
-(<code>config</code>), o que permite conferir de onde veio cada arquivo. Pelo console, cada
-configuração já tem a sua pasta.</p>
+<p>Cada configuração grava numa pasta própria, com o nome tirado das variáveis
+(<a href="../../reference/output-files/#o-nome-da-pasta">o nome da pasta</a>). A mistura só
+acontece quando a mesma <code>OPENTES_SAIDA</code> é usada para configurações diferentes, ou
+com uma variável que não entra no nome, como <code>MARKET_ROUND_TIMEOUT</code>, que não
+altera o resultado. O <code>run.json</code> registra a configuração com que foi gerado
+(<code>config</code>), o que permite conferir de onde veio cada arquivo.</p>
 
 
 
@@ -2195,7 +2236,7 @@ configuração já tem a sua pasta.</p>
     <span class="md-icon" title="Última atualização">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="10 de novembro de 2026 21:58:15 UTC">10 de novembro de 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="9 de dezembro de 2026 21:32:34 UTC">9 de dezembro de 2026</span>
   </span>
 
     

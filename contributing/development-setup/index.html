@@ -1338,7 +1338,7 @@
   <span class="md-ellipsis">
     
   
-    Rede elétrica (grid-opentes)
+    Rede elétrica (tsre-der-opentes)
   
 
     
@@ -1366,7 +1366,7 @@
   <span class="md-ellipsis">
     
   
-    Agentes (pade-opentes)
+    Agentes (tteso-agents-opentes)
   
 
     
@@ -1403,6 +1403,8 @@
   
     
     
+      
+        
       
         
       
@@ -1474,6 +1476,34 @@
     
   
     A plataforma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../explanation/repositories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organização dos repositórios
   
 
     
@@ -2044,7 +2074,7 @@
 <h1 id="ambiente-de-desenvolvimento">Ambiente de desenvolvimento<a class="headerlink" href="#ambiente-de-desenvolvimento" title="Permanent link">&para;</a></h1>
 <h2 id="fork-e-branches">Fork e branches<a class="headerlink" href="#fork-e-branches" title="Permanent link">&para;</a></h2>
 <p>As mudanças entram no repositório do grupo por pull request, a partir de um
-fork:</p>
+fork.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/&lt;seu-usuario&gt;/co-simulation-opentes
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>co-simulation-opentes
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>git<span class="w"> </span>remote<span class="w"> </span>add<span class="w"> </span>upstream<span class="w"> </span>https://github.com/grei-ufc/co-simulation-opentes
@@ -2058,12 +2088,12 @@ fork:</p>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>uv<span class="w"> </span>sync<span class="w">                       </span><span class="c1"># .venv local, para a IDE e scripts fora dos contêineres</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>uv<span class="w"> </span>sync<span class="w"> </span>--group<span class="w"> </span>docs<span class="w">          </span><span class="c1"># acrescenta as ferramentas da documentação</span>
 </span></code></pre></div>
-<p>O código de <code>agents/</code>, <code>market-opentes/</code>, <code>mosaik-opentes/</code> e <code>grid-opentes/src/</code>
-é montado por volume nos contêineres: uma mudança vale na próxima execução, sem
+<p>O código de <code>teams/</code> (os submódulos dos times e o cenário Mosaik) é
+montado por volume nos contêineres, e uma mudança vale na próxima execução, sem
 reconstruir a imagem (<a href="../../reference/docker-services/#volumes">Serviços Docker</a>).</p>
 <h2 id="conferir-uma-mudanca">Conferir uma mudança<a class="headerlink" href="#conferir-uma-mudanca" title="Permanent link">&para;</a></h2>
-<p>O repositório não tem suíte de testes automatizados. A conferência é rodar o
-cenário e comparar com os números de referência:</p>
+<p>O repositório não tem suíte de testes automatizados. A conferência consiste em
+executar o cenário e comparar o resultado com os números de referência.</p>
 <table>
 <thead>
 <tr>
@@ -2095,8 +2125,8 @@ cenário e comparar com os números de referência:</p>
 </tr>
 </tbody>
 </table>
-<p>Não edite o <code>run.sh</code> ou o <code>docker-compose.yaml</code> enquanto uma execução estiver
-rodando: o bash lê o script aos poucos, e a execução em curso pode quebrar.</p>
+<p>Não edite o <code>run.sh</code> ou o <code>docker-compose.yaml</code> durante uma execução, porque o
+bash lê o script aos poucos e a execução em curso pode falhar.</p>
 <h2 id="comentarios-e-textos">Comentários e textos<a class="headerlink" href="#comentarios-e-textos" title="Permanent link">&para;</a></h2>
 <p>O código, os comentários e esta documentação estão em português. Os
 comentários explicam o porquê de cada escolha, e os modelos citam as equações da
@@ -2122,7 +2152,7 @@ tese pelo número, como (6.25). As docstrings alimentam a
     <span class="md-icon" title="Última atualização">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="10 de novembro de 2026 21:58:15 UTC">10 de novembro de 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2 de dezembro de 2026 22:26:38 UTC">2 de dezembro de 2026</span>
   </span>
 
     

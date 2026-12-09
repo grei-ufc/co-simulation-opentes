@@ -1421,7 +1421,7 @@
   <span class="md-ellipsis">
     
   
-    Rede elétrica (grid-opentes)
+    Rede elétrica (tsre-der-opentes)
   
 
     
@@ -1449,7 +1449,7 @@
   <span class="md-ellipsis">
     
   
-    Agentes (pade-opentes)
+    Agentes (tteso-agents-opentes)
   
 
     
@@ -1486,6 +1486,8 @@
   
     
     
+      
+        
       
         
       
@@ -1557,6 +1559,34 @@
     
   
     A plataforma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../explanation/repositories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organização dos repositórios
   
 
     
@@ -2022,11 +2052,12 @@
 <h1 id="gerar-as-figuras">Gerar as figuras<a class="headerlink" href="#gerar-as-figuras" title="Permanent link">&para;</a></h1>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>./run.sh<span class="w"> </span>figuras
 </span></code></pre></div>
-<p>Desenha as figuras a partir dos resultados da pasta da configuração atual e as
-grava em <code>&lt;pasta&gt;/figuras/</code>. Roda na imagem <code>opentes/mosaik</code> e leva segundos.</p>
+<p>O comando desenha as figuras a partir dos resultados da pasta da configuração
+atual e as grava em <code>&lt;pasta&gt;/figuras/</code>, na imagem <code>opentes/mosaik</code>, em poucos
+segundos.</p>
 <h2 id="de-qual-execucao">De qual execução<a class="headerlink" href="#de-qual-execucao" title="Permanent link">&para;</a></h2>
-<p>As figuras usam o que estiver na pasta. Cada uma é pulada se o arquivo de que
-depende faltar:</p>
+<p>As figuras usam os arquivos presentes na pasta, e cada uma é omitida quando
+falta o arquivo de que depende.</p>
 <table>
 <thead>
 <tr>
@@ -2057,16 +2088,16 @@ depende faltar:</p>
 <td><code>./run.sh market</code> com <code>NET_BACKEND=omnet</code></td>
 </tr>
 <tr>
-<td>erro de pacote por distância</td>
-<td><code>tisch_links.csv</code> do caso</td>
-<td>o servidor de rede, com <code>NET_BACKEND=omnet</code></td>
+<td>PER por distância</td>
+<td><code>tscc_links.csv</code> da execução, ou o <code>tisch_links.csv</code> do caso</td>
+<td><code>./run.sh market</code> com <code>NET_BACKEND=omnet</code></td>
 </tr>
 </tbody>
 </table>
 <p>Por isso o fluxo completo é <code>centralizado</code>, <code>market</code> e <code>figuras</code>, nessa ordem.</p>
 <h2 id="de-outra-pasta">De outra pasta<a class="headerlink" href="#de-outra-pasta" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">OPENTES_SAIDA</span><span class="o">=</span>market_omnet<span class="w"> </span>./run.sh<span class="w"> </span>figuras
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">MARKET_FASE</span><span class="o">=</span><span class="m">0</span><span class="w"> </span>./run.sh<span class="w"> </span>figuras<span class="w">          </span><span class="c1"># output/market_por_no/</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">MARKET_FASE</span><span class="o">=</span><span class="m">0</span><span class="w"> </span>./run.sh<span class="w"> </span>figuras<span class="w">                 </span><span class="c1"># output/Co_simulacao_completa_por_barra/</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">OPENTES_SAIDA</span><span class="o">=</span>Simulacao_ideal<span class="w"> </span>./run.sh<span class="w"> </span>figuras<span class="w">  </span><span class="c1"># uma pasta qualquer de output/</span>
 </span></code></pre></div>
 <h2 id="os-arquivos">Os arquivos<a class="headerlink" href="#os-arquivos" title="Permanent link">&para;</a></h2>
 <table>
@@ -2107,11 +2138,11 @@ depende faltar:</p>
 </tr>
 <tr>
 <td><code>negociacao_no_&lt;barra&gt;.png</code></td>
-<td>a demanda líquida de uma barra ao longo do dia, como o concentrador e o operador a veem a cada rodada</td>
+<td>a demanda líquida de uma barra ao longo do dia, como o concentrador e o DSO a calculam a cada rodada</td>
 </tr>
 <tr>
 <td><code>convergencia.png</code></td>
-<td>a demanda programada pelo concentrador e pelo operador numa barra e horário, rodada a rodada, até coincidirem</td>
+<td>a demanda programada pelo concentrador e pelo DSO numa barra e horário, rodada a rodada, até coincidirem</td>
 </tr>
 <tr>
 <td><code>tensao_operacao.png</code>, <code>demanda_operacao.png</code></td>
@@ -2127,7 +2158,7 @@ depende faltar:</p>
 </tr>
 <tr>
 <td><code>per_distancia.png</code></td>
-<td>taxa de erro de pacote contra a distância</td>
+<td>PER contra a distância</td>
 </tr>
 </tbody>
 </table>
@@ -2154,7 +2185,7 @@ resultado da tese de referência, para que possam ser postas lado a lado.</p>
     <span class="md-icon" title="Última atualização">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="10 de novembro de 2026 21:58:15 UTC">10 de novembro de 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="4 de dezembro de 2026 00:40:00 UTC">4 de dezembro de 2026</span>
   </span>
 
     

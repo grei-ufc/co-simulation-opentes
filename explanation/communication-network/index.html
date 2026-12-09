@@ -1338,7 +1338,7 @@
   <span class="md-ellipsis">
     
   
-    Rede elétrica (grid-opentes)
+    Rede elétrica (tsre-der-opentes)
   
 
     
@@ -1366,7 +1366,7 @@
   <span class="md-ellipsis">
     
   
-    Agentes (pade-opentes)
+    Agentes (tteso-agents-opentes)
   
 
     
@@ -1405,6 +1405,8 @@
   
     
     
+      
+        
       
         
       
@@ -1477,6 +1479,34 @@
     
   
     A plataforma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repositories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organização dos repositórios
   
 
     
@@ -1613,10 +1643,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#um-servidor-de-rotas-fora-do-passo-do-mosaik" class="md-nav__link">
+  <a href="#no-laco-do-mosaik-com-o-omnet-em-laco-proprio" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Um servidor de rotas, fora do passo do mosaik
+        No laço do Mosaik, com o OMNeT++ em laço próprio
       
     </span>
   </a>
@@ -1624,10 +1654,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#dois-macs-sobre-o-mesmo-radio" class="md-nav__link">
+  <a href="#a-topologia" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Dois MACs sobre o mesmo rádio
+        A topologia
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#os-canais" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Os canais
       
     </span>
   </a>
@@ -1639,6 +1680,17 @@
     <span class="md-ellipsis">
       
         De onde vem o tempo da 6TiSCH
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quantas-cells-por-enlace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quantas cells por enlace
       
     </span>
   </a>
@@ -1941,10 +1993,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#um-servidor-de-rotas-fora-do-passo-do-mosaik" class="md-nav__link">
+  <a href="#no-laco-do-mosaik-com-o-omnet-em-laco-proprio" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Um servidor de rotas, fora do passo do mosaik
+        No laço do Mosaik, com o OMNeT++ em laço próprio
       
     </span>
   </a>
@@ -1952,10 +2004,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#dois-macs-sobre-o-mesmo-radio" class="md-nav__link">
+  <a href="#a-topologia" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Dois MACs sobre o mesmo rádio
+        A topologia
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#os-canais" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Os canais
       
     </span>
   </a>
@@ -1967,6 +2030,17 @@
     <span class="md-ellipsis">
       
         De onde vem o tempo da 6TiSCH
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quantas-cells-por-enlace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quantas cells por enlace
       
     </span>
   </a>
@@ -2064,78 +2138,234 @@
 
 
 <h1 id="a-rede-de-comunicacao">A rede de comunicação<a class="headerlink" href="#a-rede-de-comunicacao" title="Permanent link">&para;</a></h1>
-<p>O contêiner <code>comm</code> roda o OMNeT++ com uma rede LPWA entre os agentes: o rádio
-IEEE 802.15.4g da tese, com perda de quadro pelo modelo de propagação de
-Pister-Hack e roteamento multi-salto. O modelo de rede é o de Melo (2022, seção
-6.1.5). Só entra na co-simulação com <code>NET_BACKEND=omnet</code>.</p>
-<h2 id="um-servidor-de-rotas-fora-do-passo-do-mosaik">Um servidor de rotas, fora do passo do mosaik<a class="headerlink" href="#um-servidor-de-rotas-fora-do-passo-do-mosaik" title="Permanent link">&para;</a></h2>
-<p>A negociação acontece inteira dentro de um passo de 15 minutos, com o relógio da
-co-simulação parado. Por isso o OMNeT++ não participa do passo do mosaik: ele
-roda como <strong>servidor de rotas</strong>. A cada mensagem que um agente envia, a camada
-de rede dos agentes (<code>simulators/pade-opentes/agents/network_link.py</code>) pergunta
-por ZMQ, na porta 5556, qual o caminho, o atraso e se a mensagem se perdeu, e
-agenda a entrega de acordo.</p>
+<p>A rede entre os agentes é a do TSCC (<code>teams/tscc-com-opentes</code>), simulada no
+OMNeT++ com a topologia IEEE 13 e sete canais, e entra na co-simulação com
+<code>NET_BACKEND=omnet</code>, o padrão. Dois dos canais seguem o modelo da tese, com o
+rádio IEEE 802.15.4g, perda de quadro pelo modelo de propagação de Pister-Hack e
+roteamento multi-salto (Melo, 2022, seção 6.1.5).</p>
+<h2 id="no-laco-do-mosaik-com-o-omnet-em-laco-proprio">No laço do Mosaik, com o OMNeT++ em laço próprio<a class="headerlink" href="#no-laco-do-mosaik-com-o-omnet-em-laco-proprio" title="Permanent link">&para;</a></h2>
+<p>A rede é formada por dois processos do TSCC. O simulador de comunicação
+(<code>mosaik-dir/omnet_consulta.py</code>, contêiner <code>comunicacao</code>) é um simulador Mosaik
+como os outros e participa do mesmo laço. O OMNeT++ (<code>omnet-dir/</code>, contêiner
+<code>omnet</code>) roda em processo e laço próprios e se comunica apenas com o simulador de
+comunicação, por ZeroMQ, na porta 5556.</p>
 <pre class="mermaid"><code>flowchart LR
-    A[agente PADE] -- origem, destino, bytes --&gt; T[TischServer&lt;br/&gt;contêiner comm]
-    T -- atraso, saltos, perda --&gt; A
-    X[(13Bus/nodes_xy.csv)] --&gt; T --&gt; L[(13Bus/tisch_links.csv)]</code></pre>
-<p>O tempo que as mensagens levariam na rede é medido à parte e não avança o
-relógio da co-simulação. <code>NET_TIME_SCALE</code> decide quanto desse atraso vira
-espera de relógio real.</p>
+    subgraph mosaik["laço do Mosaik"]
+        A[PadeMarket&lt;br/&gt;AgenteRede] -- "msg_out: id, de, para, bytes" --&gt; C[Comunicacao&lt;br/&gt;No]
+        C -. "msg_in: id, entregue, atraso, saltos" .-&gt; A
+    end
+    C -- "route: origem, destino, bytes" --&gt; O[OMNeT++&lt;br/&gt;ServidorConsulta]
+    O -- "atraso, saltos, perda" --&gt; C
+    X[(13Bus/nodes_xy.csv)] --&gt; O --&gt; L[(output/.../tscc_links.csv)]</code></pre>
+<p>Cada agente que usa o meio é uma entidade <code>AgenteRede</code> do simulador dos agentes,
+ligada a uma entidade <code>No</code> do simulador de comunicação, no nó do agente na
+topologia. A mensagem enviada por um agente permanece no processo dos agentes
+e vai para <code>msg_out</code>. O Mosaik a leva ao simulador de comunicação, que consulta
+o OMNeT++ sobre o caminho, o atraso e a perda e devolve um relatório. O relatório chega ao destino quando a mensagem é entregue, e à origem
+quando ela se perde. Só depois do relatório a mensagem entregue segue para o
+agente de destino.</p>
+<p>A negociação acontece inteira dentro de um passo de 15 minutos, com o relógio da
+co-simulação parado. Por isso o simulador dos agentes e o de comunicação ficam
+num grupo do Mosaik, e a volta é uma conexão <code>weak</code>. Assim o laço se repete no
+mesmo instante, com uma leva de mensagens por iteração. O OpenDSS e o coletor só veem o
+resultado final de cada instante.</p>
+<p>O atraso de cada mensagem é o tempo simulado pelo OMNeT++. Ele vai para a
+contabilidade dos três ciclos da janela de 15 min (<code>run.json</code>) e para o traço
+(<code>msg_trace.csv</code>), sem espera em relógio real, de modo que uma negociação com
+5,8 h de rede é executada em cerca de 3 min.</p>
+<h2 id="a-topologia">A topologia<a class="headerlink" href="#a-topologia" title="Permanent link">&para;</a></h2>
 <p>As posições dos agentes vêm do caso (<code>nodes_xy.csv</code>, gerado com o comprimento
-real de cada linha). Como a IEEE 13 não tem topologia de rádio publicada, os
-enlaces são os pares com taxa de erro de pacote abaixo de 0,5, e o servidor
-grava em <code>tisch_links.csv</code> a rede que de fato simulou.</p>
-<h2 id="dois-macs-sobre-o-mesmo-radio">Dois MACs sobre o mesmo rádio<a class="headerlink" href="#dois-macs-sobre-o-mesmo-radio" title="Permanent link">&para;</a></h2>
+real de cada linha). Antes de compilar, o contêiner <code>omnet</code> monta a rede com
+<code>python -m cosim.ieee13</code>:</p>
 <table>
 <thead>
 <tr>
-<th><code>TISCH_MAC</code></th>
-<th>O que é</th>
-<th>Parâmetro principal</th>
+<th>Variável</th>
+<th>Padrão</th>
+<th>O que escolhe</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>tsch</code> (padrão)</td>
-<td>6TiSCH, a rede da tese: cada enlace transmite um quadro de 127 bytes em cada fatia reservada do <em>slotframe</em> de 4,04 s</td>
-<td><code>TISCH_CELLS</code>, fatias por enlace (padrão 2, calibrado com os tempos da tese)</td>
+<td><code>TSCC_TOPOLOGIA</code></td>
+<td><code>malha</code></td>
+<td>com <code>malha</code>, os enlaces são os pares com PER abaixo de 0,5 no modelo de rádio da tese, com rotas de vários saltos; com <code>estrela</code>, cada barra se comunica direto com o concentrador</td>
 </tr>
 <tr>
-<td><code>wisun</code></td>
-<td>Wi-SUN FAN: mesmo rádio, mesma propagação e mesma regra de enlace, mas acesso por CSMA/CA com salto de canal assíncrono, sem fatia reservada, e quadros de 1.280 bytes</td>
-<td><code>TISCH_RATE_BPS</code>: 50 kbps (o rádio da tese), 150 ou 300 kbps</td>
+<td><code>TSCC_SUBESTACAO</code></td>
+<td><code>radio</code></td>
+<td>com <code>radio</code>, concentrador, DSO e mercado também se comunicam pelo rádio, como na tese; com <code>cabo</code>, os três ficam ligados por cabo na subestação</td>
+</tr>
+<tr>
+<td><code>TSCC_ENLACES</code></td>
+<td>vazio</td>
+<td>um <code>tisch_links.csv</code> a repetir; vazio, o levantamento de rádio é sorteado com <code>TSCC_SEMENTE</code></td>
 </tr>
 </tbody>
 </table>
-<p>No Wi-SUN, a sensibilidade piora 10·log₁₀(R / 50 kbps) dB com a taxa, então
-taxas maiores têm menos enlaces e mais saltos; a topologia de cada taxa vai para
-<code>tisch_links_wisun_&lt;taxa&gt;k.csv</code>, sem sobrescrever a da 6TiSCH. O erro de quadro
-cresce com o tamanho, PER(L) = 1 − (1 − PER₁₂₇)^(L/127). Os parâmetros do MAC
-(recuo do CSMA/CA, reversão, ACK) são os padrões do IEEE 802.15.4 e estão no
-<code>Tisch.ned</code>.</p>
+<p>O levantamento dos enlaces simulados vai para <code>output/&lt;pasta&gt;/comunicacao/tscc_links.csv</code>,
+e o <code>./run.sh figuras</code> o usa na figura do PER por distância.</p>
+<h2 id="os-canais">Os canais<a class="headerlink" href="#os-canais" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th><code>TSCC_CANAL</code></th>
+<th>Canal</th>
+<th>Modelo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Link_6TiSCH_TSCH</code> (padrão)</td>
+<td>6TiSCH com TSCH</td>
+<td>rede da tese, em que cada enlace transmite um quadro de 127 bytes em cada <em>cell</em> reservada do <em>slotframe</em> de 4,04 s (<code>TISCH_CELLS</code>, padrão 5, dimensionado pelo orçamento de 300 s do ciclo)</td>
+</tr>
+<tr>
+<td><code>Link_WiSUN_FAN</code></td>
+<td>Wi-SUN FAN</td>
+<td>mesmo rádio e mesma propagação, com acesso por CSMA/CA, salto de canal assíncrono e quadros de 1.280 bytes (<code>TISCH_RATE_BPS</code> de 50, 150 ou 300 kbps)</td>
+</tr>
+<tr>
+<td><code>RFMesh</code></td>
+<td>RF Mesh</td>
+<td>150 kbps, 20 ms e PER de 3%</td>
+</tr>
+<tr>
+<td><code>PLC</code></td>
+<td>PLC de banda estreita</td>
+<td>100 kbps, 30 ms e PER de 2%</td>
+</tr>
+<tr>
+<td><code>Link_4G</code></td>
+<td>4G</td>
+<td>50 Mbps, 35 ms (desvio de 8 ms) e PER de 0,5%</td>
+</tr>
+<tr>
+<td><code>Link_5G</code></td>
+<td>5G</td>
+<td>500 Mbps, 5 ms (desvio de 1 ms) e PER de 0,001%</td>
+</tr>
+<tr>
+<td><code>Link_Wired</code></td>
+<td>cabo</td>
+<td>1 Gbps, 1 ms e sem perda</td>
+</tr>
+</tbody>
+</table>
+<p>Os cinco últimos são canais de taxa fixa, com a taxa, o atraso e o PER
+declarados no <code>Profiles.ned</code>. Neles o <code>AgentNode</code> acrescenta a perda pela
+distância e uma fila de 5 pacotes por porta. Vários canais separados por vírgula
+se alternam entre os enlaces.</p>
+<p>No Wi-SUN, a sensibilidade piora 10·log₁₀(R / 50 kbps) dB com a taxa, e por
+isso taxas maiores resultam em menos enlaces e mais saltos. O erro de quadro cresce com o
+tamanho, PER(L) = 1 − (1 − PER₁₂₇)^(L/127).</p>
 <h2 id="de-onde-vem-o-tempo-da-6tisch">De onde vem o tempo da 6TiSCH<a class="headerlink" href="#de-onde-vem-o-tempo-da-6tisch" title="Permanent link">&para;</a></h2>
-<p>Com 2 fatias por enlace num <em>slotframe</em> de 4,04 s, um enlace escoa um quadro de
-127 bytes a cada 2,02 s, cerca de 63 B/s. Uma mensagem de 24 kB, com 190
-quadros, leva 384 s num salto. As mensagens da negociação com λ e programação
-por porta têm de 20 a 34 kB, e por isso o ciclo 3 de cada rodada passa dos 300 s
-reservados.</p>
+<p>Com <em>c</em> <em>cells</em> por enlace num <em>slotframe</em> de 4,04 s, um enlace transmite um
+quadro de 127 bytes a cada 4,04/<em>c</em> s. Uma mensagem de <em>N</em> quadros leva, num
+salto, cerca de <em>N</em> × 4,04 / <em>c</em> segundos, mais a espera do primeiro quadro (até
+um <em>slotframe</em>) e as retentativas. Com as 5 <em>cells</em> do padrão, um enlace escoa
+cerca de 157 B/s, e uma mensagem de 24 kB, com 190 quadros, leva 154 s, que é a
+mediana medida na negociação.</p>
 <p>No IEEE 13, o concentrador fica no transformador da subestação, na mesma
 coordenada do DSO e do agente de mercado, e todo o tráfego dos ciclos 2 e 3
-acontece entre esses três. O modelo padrão trata essa troca como rádio. O
-parâmetro <code>colocated_wired</code> liga por cabo os agentes que dividem a coordenada,
-e com ele o ciclo 3 sai da rede (<a href="../../results/#de-onde-vem-esse-tempo">Resultados</a>).</p>
+acontece entre esses três. Com <code>TSCC_SUBESTACAO=cabo</code>, essa troca sai do rádio
+(<a href="../../results/#de-onde-vem-esse-tempo">Resultados</a>).</p>
+<h2 id="quantas-cells-por-enlace">Quantas cells por enlace<a class="headerlink" href="#quantas-cells-por-enlace" title="Permanent link">&para;</a></h2>
+<p>A tese não informa o número de <em>cells</em>, e o padrão da plataforma vem de um
+dimensionamento com dois limites.</p>
+<p>O limite de baixo é o tempo. Cada ciclo tem 300 s da janela de 15 minutos, e a
+maior mensagem do ciclo 3, do agente de mercado ao DSO, tem 268 quadros e
+atravessa um salto. Para caber, 268 × 4,04 / <em>c</em> ≤ 300, ou seja, <em>c</em> ≥ 3,6: são
+necessárias pelo menos 4 <em>cells</em>. A varredura confirma a conta (cenário padrão,
+07/12/2026, mesmo resultado elétrico e 42 rodadas em todas as linhas):</p>
+<table>
+<thead>
+<tr>
+<th><em>Cells</em></th>
+<th>Ciclo 3 por rodada</th>
+<th>Rodadas acima de 300 s</th>
+<th>Despacho, maior atraso</th>
+<th>Ocupação do concentrador</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>945 a 1.080 s</td>
+<td>42</td>
+<td>2.319 s</td>
+<td>14 de 101 <em>timeslots</em></td>
+</tr>
+<tr>
+<td>2</td>
+<td>472 a 541 s</td>
+<td>42</td>
+<td>1.168 s</td>
+<td>28</td>
+</tr>
+<tr>
+<td>3</td>
+<td>315 a 361 s</td>
+<td>42</td>
+<td>781 s</td>
+<td>42</td>
+</tr>
+<tr>
+<td>4</td>
+<td>237 a 271 s</td>
+<td>0</td>
+<td>585 s</td>
+<td>56</td>
+</tr>
+<tr>
+<td>5 (padrão)</td>
+<td>190 a 216 s</td>
+<td>0</td>
+<td>470 s</td>
+<td>70</td>
+</tr>
+<tr>
+<td>6</td>
+<td>161 a 183 s</td>
+<td>0</td>
+<td>392 s</td>
+<td>84</td>
+</tr>
+</tbody>
+</table>
+<p>O limite de cima é o <em>slotframe</em>. Ele tem 101 <em>timeslots</em>, um deles reservado à
+<em>cell</em> compartilhada da configuração mínima, e um nó com um único rádio usa no
+máximo uma <em>cell</em> por <em>timeslot</em>. Uma <em>cell</em> dedicada serve a um sentido do
+enlace, e o mercado troca mensagens nos dois, então um nó com <em>k</em> vizinhos na
+rota ocupa 2<em>kc</em> <em>timeslots</em>. Nas rotas do levantamento padrão, o concentrador
+fala com 7 vizinhos: com 7 <em>cells</em> ele ocupa 98 <em>timeslots</em>, e com 8 já não
+cabe. O modelo calcula cada enlace em separado e não verifica esse limite, por
+isso aceita 10 ou 20 <em>cells</em> e devolve tempos que nenhum escalonamento real
+produziria.</p>
+<p>Entre 4 e 7, o padrão é 5. Com 4, o ciclo 3 fica a menos de 10% do orçamento,
+pouca folga para um modelo sem fila nem disputa e para uma mensagem que cresce
+com o número de portas do caso. Com 5, a folga é de 28% e o concentrador ainda
+deixa 30 <em>timeslots</em> livres para o tráfego de controle da 6TiSCH e para outras
+aplicações; com 6, a folga sobe para 39%, mas a ocupação chega a 84 de 101. As
+<em>cells</em> a mais só servem à negociação do dia seguinte: na operação, a maior
+mensagem tem 1,4 kB e cabe com folga em qualquer linha da tabela. A MSF faria
+esse ajuste de forma dinâmica, acrescentando <em>cells</em> durante a rajada da
+negociação e retirando-as depois.</p>
 <h2 id="limitacoes-do-modelo">Limitações do modelo<a class="headerlink" href="#limitacoes-do-modelo" title="Permanent link">&para;</a></h2>
-<p>Nenhum dos dois MACs tem disputa entre enlaces: cada mensagem é calculada
-sozinha. No Wi-SUN a disputa existe de verdade (o concentrador tem um rádio só e
-mandaria os 10 despachos em sequência); na 6TiSCH as fatias são reservadas por
-enlace, então o modelo é menos otimista ali.</p>
+<p>Nos canais da tese não há disputa pelo meio entre mensagens, porque o simulador
+de comunicação consulta o OMNeT++ uma mensagem por vez. No Wi-SUN essa disputa
+existe, já que o concentrador tem um único rádio e enviaria os 10 despachos em
+sequência. Na 6TiSCH as <em>cells</em> são reservadas por enlace, e ali o modelo é menos
+otimista.</p>
 <h2 id="os-arquivos">Os arquivos<a class="headerlink" href="#os-arquivos" title="Permanent link">&para;</a></h2>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>simulators/comm-opentes/
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  Tisch.cc        o servidor: modelo de rádio, enlaces, rotas e atraso salto a salto
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  Tisch.ned       os parâmetros do modelo, com o motivo de cada valor
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  omnetpp.ini     a configuração usada pelo projeto (seed, escala de tempo, arquivos)
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  Dockerfile      OMNeT++ 6 com ZMQ e JSON
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>teams/tscc-com-opentes/
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  mosaik-dir/omnet_consulta.py   o simulador Mosaik de comunicação
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  omnet-dir/ServidorConsulta.*   o lado OMNeT++ da consulta por mensagem
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  omnet-dir/AgentNode.*          o nó: filas, canais, roteamento, perda
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  omnet-dir/ExtensaoOpenTES.h    os canais da tese e o roteamento por ETX
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  omnet-dir/Profiles.ned         os canais
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  omnet-dir/consulta.ini         a configuração da simulação
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  cosim/                         a topologia IEEE 13 e o modelo de rádio da tese
 </span></code></pre></div>
 
 
@@ -2157,7 +2387,7 @@ enlace, então o modelo é menos otimista ali.</p>
     <span class="md-icon" title="Última atualização">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="10 de novembro de 2026 21:58:15 UTC">10 de novembro de 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="9 de dezembro de 2026 21:32:34 UTC">9 de dezembro de 2026</span>
   </span>
 
     

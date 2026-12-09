@@ -1296,10 +1296,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#gravados-pelo-servidor-de-rede" class="md-nav__link">
+  <a href="#levantamento-de-radio-de-referencia" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Gravados pelo servidor de rede
+        Levantamento de rádio de referência
       
     </span>
   </a>
@@ -1446,7 +1446,7 @@
   <span class="md-ellipsis">
     
   
-    Rede elétrica (grid-opentes)
+    Rede elétrica (tsre-der-opentes)
   
 
     
@@ -1474,7 +1474,7 @@
   <span class="md-ellipsis">
     
   
-    Agentes (pade-opentes)
+    Agentes (tteso-agents-opentes)
   
 
     
@@ -1511,6 +1511,8 @@
   
     
     
+      
+        
       
         
       
@@ -1582,6 +1584,34 @@
     
   
     A plataforma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../explanation/repositories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organização dos repositórios
   
 
     
@@ -1977,10 +2007,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#gravados-pelo-servidor-de-rede" class="md-nav__link">
+  <a href="#levantamento-de-radio-de-referencia" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Gravados pelo servidor de rede
+        Levantamento de rádio de referência
       
     </span>
   </a>
@@ -2067,7 +2097,7 @@
 
 
 <h1 id="arquivos-de-dados">Arquivos de dados<a class="headerlink" href="#arquivos-de-dados" title="Permanent link">&para;</a></h1>
-<p>O caso fica em <code>simulators/grid-opentes/src/data/13Bus/</code>. Uma parte é entrada
+<p>O caso fica em <code>teams/tsre-der-opentes/data/13Bus/</code>. Uma parte é entrada
 (o circuito oficial, as curvas de PV e o preço), e o resto é gerado pelo
 <code>gen_ieee13_market.py</code> e pelo <code>sensitivity.py</code>
 (<a href="../../how-to-guides/regenerate-case/">Regenerar o caso</a>).</p>
@@ -2123,8 +2153,9 @@
 </tr>
 </tbody>
 </table>
-<p>As curvas de PV saem das estações solares em <code>src/data/InfoPV/</code> (BR-PVGen):
-<code>power_station_metadata.csv</code> e <code>solar_station/PS_00N.csv</code>.</p>
+<p>As curvas de PV saem das estações solares (BR-PVGen) em
+<code>teams/tsre-der-opentes/data/InfoPV/</code>, nos arquivos <code>power_station_metadata.csv</code>
+e <code>solar_station/PS_00N.csv</code>.</p>
 <h2 id="gerados-pelo-gen_ieee13_marketpy">Gerados pelo <code>gen_ieee13_market.py</code><a class="headerlink" href="#gerados-pelo-gen_ieee13_marketpy" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2156,7 +2187,7 @@
 </tr>
 <tr>
 <td><code>nodes_xy.csv</code></td>
-<td>a posição de cada agente, com o comprimento real de cada linha, para a rede de rádio</td>
+<td>a posição de cada agente, com o comprimento real de cada linha, para a topologia da rede de comunicação</td>
 </tr>
 </tbody>
 </table>
@@ -2175,11 +2206,11 @@
 </tr>
 <tr>
 <td><code>sensitivity_fase.npz</code></td>
-<td>o mesmo por fase: linhas por (barra, fase), colunas pelas portas</td>
+<td>o mesmo por fase, com linhas por (barra, fase) e colunas pelas portas</td>
 </tr>
 </tbody>
 </table>
-<h2 id="gravados-pelo-servidor-de-rede">Gravados pelo servidor de rede<a class="headerlink" href="#gravados-pelo-servidor-de-rede" title="Permanent link">&para;</a></h2>
+<h2 id="levantamento-de-radio-de-referencia">Levantamento de rádio de referência<a class="headerlink" href="#levantamento-de-radio-de-referencia" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -2190,14 +2221,14 @@
 <tbody>
 <tr>
 <td><code>tisch_links.csv</code></td>
-<td>cada par de agentes na rede 6TiSCH que o servidor simulou: distância, RSSI, erro de pacote (PER) e se o par virou enlace (<code>adjacent</code>)</td>
-</tr>
-<tr>
-<td><code>tisch_links_wisun_&lt;taxa&gt;k.csv</code></td>
-<td>o mesmo para cada taxa do Wi-SUN FAN (fora do git)</td>
+<td>cada par de agentes no levantamento de rádio da rede 6TiSCH da tese, com distância, RSSI, PER e se o par forma enlace (<code>adjacent</code>)</td>
 </tr>
 </tbody>
 </table>
+<p>A rede do TSCC grava o levantamento de cada execução em
+<code>output/&lt;pasta&gt;/comunicacao/tscc_links.csv</code>, no mesmo formato. O <code>tisch_links.csv</code> do caso
+serve para repetir essa topologia (<code>TSCC_ENLACES=/grid-data/13Bus/tisch_links.csv</code>)
+e para a figura de PER quando a execução não tem levantamento próprio.</p>
 <h2 id="formato-dos-perfis">Formato dos perfis<a class="headerlink" href="#formato-dos-perfis" title="Permanent link">&para;</a></h2>
 <p><code>load_kw.csv</code> e <code>pv_kw.csv</code> têm uma coluna por barra (o número da barra no
 cabeçalho) e uma linha por intervalo. <code>spot_price.csv</code> tem a coluna <code>price</code>,
@@ -2222,7 +2253,7 @@ em EUR/MWh.</p>
     <span class="md-icon" title="Última atualização">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="10 de novembro de 2026 21:58:15 UTC">10 de novembro de 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="4 de dezembro de 2026 00:40:00 UTC">4 de dezembro de 2026</span>
   </span>
 
     

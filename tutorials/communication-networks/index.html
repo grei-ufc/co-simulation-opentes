@@ -835,10 +835,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-6tisch-a-rede-da-tese" class="md-nav__link">
+  <a href="#1-6tisch-com-tsch-o-padrao" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. 6TiSCH, a rede da tese
+        1. 6TiSCH com TSCH, o padrão
       
     </span>
   </a>
@@ -857,10 +857,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-canal-com-perda" class="md-nav__link">
+  <a href="#3-canais-de-taxa-fixa-e-outras-topologias" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Canal com perda
+        3. Canais de taxa fixa e outras topologias
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-entrega-ideal-e-canal-com-perda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Entrega ideal e canal com perda
       
     </span>
   </a>
@@ -1443,7 +1454,7 @@
   <span class="md-ellipsis">
     
   
-    Rede elétrica (grid-opentes)
+    Rede elétrica (tsre-der-opentes)
   
 
     
@@ -1471,7 +1482,7 @@
   <span class="md-ellipsis">
     
   
-    Agentes (pade-opentes)
+    Agentes (tteso-agents-opentes)
   
 
     
@@ -1508,6 +1519,8 @@
   
     
     
+      
+        
       
         
       
@@ -1579,6 +1592,34 @@
     
   
     A plataforma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../explanation/repositories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organização dos repositórios
   
 
     
@@ -1941,10 +1982,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-6tisch-a-rede-da-tese" class="md-nav__link">
+  <a href="#1-6tisch-com-tsch-o-padrao" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. 6TiSCH, a rede da tese
+        1. 6TiSCH com TSCH, o padrão
       
     </span>
   </a>
@@ -1963,10 +2004,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-canal-com-perda" class="md-nav__link">
+  <a href="#3-canais-de-taxa-fixa-e-outras-topologias" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Canal com perda
+        3. Canais de taxa fixa e outras topologias
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-entrega-ideal-e-canal-com-perda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Entrega ideal e canal com perda
       
     </span>
   </a>
@@ -2064,39 +2116,63 @@
 
 
 <h1 id="redes-de-comunicacao">Redes de comunicação<a class="headerlink" href="#redes-de-comunicacao" title="Permanent link">&para;</a></h1>
-<p>Este tutorial roda a mesma negociação com as mensagens passando por três redes
-e mostra onde ver o efeito de cada uma. O resultado elétrico é o mesmo nas três;
-o que muda é o tempo que a negociação gasta na rede.</p>
-<p>O modelo de cada rede está em
+<p>Este tutorial executa a mesma negociação com as mensagens passando por redes
+diferentes e mostra onde ver o efeito de cada uma. O resultado elétrico é o
+mesmo em todas, e muda apenas o tempo que a negociação gasta na rede.</p>
+<p>A rede do projeto é a do TSCC (<code>teams/tscc-com-opentes</code>). Cada mensagem de um
+agente sai do simulador dos agentes pelo Mosaik e chega ao simulador de
+comunicação, que consulta o OMNeT++, por ZeroMQ, sobre o caminho, o atraso e a
+perda. O OMNeT++ roda em laço próprio, no contêiner <code>omnet</code>, e leva um pacote
+pelos nós, filas e canais da topologia IEEE 13. O modelo de cada canal está em
 <a href="../../explanation/communication-network/">A rede de comunicação</a>.</p>
-<h2 id="1-6tisch-a-rede-da-tese">1. 6TiSCH, a rede da tese<a class="headerlink" href="#1-6tisch-a-rede-da-tese" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">NET_BACKEND</span><span class="o">=</span>omnet<span class="w"> </span><span class="nv">NET_TIME_SCALE</span><span class="o">=</span><span class="m">0</span>.02<span class="w"> </span><span class="nv">OPENTES_SAIDA</span><span class="o">=</span>market_omnet<span class="w"> </span>./run.sh<span class="w"> </span>market
+<h2 id="1-6tisch-com-tsch-o-padrao">1. 6TiSCH com TSCH, o padrão<a class="headerlink" href="#1-6tisch-com-tsch-o-padrao" title="Permanent link">&para;</a></h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>./run.sh<span class="w"> </span>market
 </span></code></pre></div>
-<p>Na primeira vez, o contêiner <code>comm</code> compila o OMNeT++ (alguns minutos). Depois o
-<code>run.sh</code> espera o servidor anunciar <code>[6TiSCH] pronto</code>. A co-simulação leva de 17
-a 18 minutos.</p>
-<p><code>NET_TIME_SCALE=0.02</code> comprime o atraso de rede antes de aplicá-lo no relógio
-real: o tempo de rede continua sendo medido inteiro, mas a espera de verdade é 2%
-dele.</p>
+<p>É a rede da tese (Melo, 2022) no OMNeT++ do TSCC, com o canal
+<code>Link_6TiSCH_TSCH</code>, malha pelo modelo de rádio da tese e subestação pelo rádio.
+O <code>run.sh</code> sobe o <code>omnet</code>, que monta a topologia e compila a simulação (na
+primeira vez, alguns minutos), espera a mensagem <code>pronto</code> e só então sobe o
+simulador de comunicação e os demais. A co-simulação leva cerca de 3 minutos.</p>
+<p>O atraso de cada mensagem é tempo simulado pelo OMNeT++. Ele entra na
+contabilidade dos ciclos e no traço de mensagens, sem espera em relógio real, e
+por isso as 5,8 h de rede que a negociação gasta correspondem a poucos minutos
+de execução.</p>
 <h2 id="2-wi-sun-fan-o-mesmo-radio-com-acesso-por-disputa">2. Wi-SUN FAN, o mesmo rádio com acesso por disputa<a class="headerlink" href="#2-wi-sun-fan-o-mesmo-radio-com-acesso-por-disputa" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">NET_BACKEND</span><span class="o">=</span>omnet<span class="w"> </span><span class="nv">NET_TIME_SCALE</span><span class="o">=</span><span class="m">0</span>.02<span class="w"> </span><span class="nv">TISCH_MAC</span><span class="o">=</span>wisun<span class="w"> </span><span class="nv">OPENTES_SAIDA</span><span class="o">=</span>market_wisun_50k<span class="w"> </span>./run.sh<span class="w"> </span>market
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">TSCC_CANAL</span><span class="o">=</span>Link_WiSUN_FAN<span class="w"> </span>./run.sh<span class="w"> </span>market<span class="w">    </span><span class="c1"># output/Co_simulacao_completa_wisun50k/</span>
 </span></code></pre></div>
-<p>Leva pouco mais de um minuto.</p>
-<h2 id="3-canal-com-perda">3. Canal com perda<a class="headerlink" href="#3-canal-com-perda" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">NET_BACKEND</span><span class="o">=</span>lossy<span class="w"> </span><span class="nv">NET_DROP_PROBABILITY</span><span class="o">=</span><span class="m">0</span>.05<span class="w"> </span><span class="nv">NET_TIME_SCALE</span><span class="o">=</span><span class="m">0</span>.02<span class="w"> </span><span class="nv">OPENTES_SAIDA</span><span class="o">=</span>market_perda<span class="w"> </span>./run.sh<span class="w"> </span>market
+<p>Leva cerca de 2,5 minutos.</p>
+<h2 id="3-canais-de-taxa-fixa-e-outras-topologias">3. Canais de taxa fixa e outras topologias<a class="headerlink" href="#3-canais-de-taxa-fixa-e-outras-topologias" title="Permanent link">&para;</a></h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># RF Mesh em estrela, com a subestação por cabo</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">TSCC_CANAL</span><span class="o">=</span>RFMesh<span class="w"> </span><span class="nv">TSCC_TOPOLOGIA</span><span class="o">=</span>estrela<span class="w"> </span><span class="nv">TSCC_SUBESTACAO</span><span class="o">=</span>cabo<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nv">MARKET_ROUND_TIMEOUT</span><span class="o">=</span><span class="m">6</span><span class="w"> </span>./run.sh<span class="w"> </span>market<span class="w">    </span><span class="c1"># output/Co_simulacao_completa_rfmesh_estrela_sub_cabo/</span>
 </span></code></pre></div>
-<p>Cada mensagem se perde com 5% de probabilidade, e os agentes retransmitem quando o
-tempo limite da rodada estoura. O tempo limite acompanha <code>NET_TIME_SCALE</code>: com
-0,02 ele fica em 3 s; com 1,0, em 60 s por perda. Com 5% de perda, a negociação
-fecha nas mesmas 42 rodadas, com 18 retransmissões, e o resultado elétrico é
-idêntico ao da entrega ideal.</p>
+<p><code>TSCC_CANAL</code> aceita os sete canais do <code>Profiles.ned</code> do TSCC, <code>Link_6TiSCH_TSCH</code>,
+<code>Link_WiSUN_FAN</code>, <code>RFMesh</code>, <code>PLC</code>, <code>Link_4G</code>, <code>Link_5G</code> e <code>Link_Wired</code>, e vários
+separados por vírgula se alternam entre os enlaces. <code>TSCC_TOPOLOGIA</code> escolhe
+entre a malha da tese e a estrela, e <code>TSCC_SUBESTACAO</code> entre o rádio e o cabo
+para o concentrador, o DSO e o mercado. Nos canais de taxa fixa, cada mensagem
+perdida faz o remetente aguardar o tempo limite da rodada em relógio real (15 s,
+por padrão) antes de retransmitir. Essa espera domina a execução, e
+<code>MARKET_ROUND_TIMEOUT=6</code> a encurta sem alterar o resultado. O levantamento dos
+enlaces simulados fica em <code>output/&lt;pasta&gt;/comunicacao/tscc_links.csv</code>.</p>
+<h2 id="4-entrega-ideal-e-canal-com-perda">4. Entrega ideal e canal com perda<a class="headerlink" href="#4-entrega-ideal-e-canal-com-perda" title="Permanent link">&para;</a></h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">NET_BACKEND</span><span class="o">=</span>ideal<span class="w"> </span>./run.sh<span class="w"> </span>market<span class="w">                              </span><span class="c1"># output/Simulacao_ideal/</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">NET_BACKEND</span><span class="o">=</span>lossy<span class="w"> </span><span class="nv">NET_DROP_PROBABILITY</span><span class="o">=</span><span class="m">0</span>.05<span class="w"> </span>./run.sh<span class="w"> </span>market<span class="w">    </span><span class="c1"># output/Simulacao_com_perda_5pct/</span>
+</span></code></pre></div>
+<p>Nos dois casos as mensagens ficam dentro do processo dos agentes, e o <code>omnet</code> e
+o simulador de comunicação não são iniciados. A entrega ideal leva cerca de um
+minuto e serve de controle. No canal com perda, cada mensagem se perde com a
+probabilidade dada, e os agentes retransmitem quando o tempo limite da rodada se
+esgota (3 s com <code>NET_TIME_SCALE=0.02</code>). Com 5% de perda, a negociação converge
+nas mesmas 42 rodadas, com 18 retransmissões, e o resultado elétrico é idêntico
+ao da entrega ideal.</p>
 <h2 id="onde-olhar">Onde olhar<a class="headerlink" href="#onde-olhar" title="Permanent link">&para;</a></h2>
 <p>Em cada pasta, o <code>run.json</code> registra o tempo de rede de cada ciclo e as
-retransmissões. Com as redes do OMNeT++, o <code>run.sh</code> grava também o
-<code>msg_trace.csv</code>, com uma linha por mensagem (remetente, destino, tamanho, atraso,
-perda). As figuras de comunicação saem com o <code>./run.sh figuras</code> apontado para a
-pasta:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">OPENTES_SAIDA</span><span class="o">=</span>market_omnet<span class="w"> </span>./run.sh<span class="w"> </span>figuras
+retransmissões, e o <code>msg_trace.csv</code> tem uma linha por mensagem (remetente,
+destino, tamanho, atraso, perda). As figuras de comunicação são geradas pelo
+<code>./run.sh figuras</code> com as mesmas variáveis da execução, ou com a pasta em
+<code>OPENTES_SAIDA</code>.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">TSCC_CANAL</span><span class="o">=</span>Link_WiSUN_FAN<span class="w"> </span>./run.sh<span class="w"> </span>figuras
 </span></code></pre></div>
 <table>
 <thead>
@@ -2116,36 +2192,55 @@ pasta:</p>
 </tr>
 <tr>
 <td><code>per_distancia.png</code></td>
-<td>taxa de erro de pacote contra a distância entre agentes</td>
+<td>PER contra a distância entre agentes, do <code>tscc_links.csv</code> da execução</td>
 </tr>
 </tbody>
 </table>
 <h2 id="o-que-esperar">O que esperar<a class="headerlink" href="#o-que-esperar" title="Permanent link">&para;</a></h2>
+<p>A tabela abaixo foi medida com o mercado padrão (a linha da 6TiSCH em
+07/12/2026, as outras em 02/12/2026), e em todas as linhas a negociação
+convergiu em 42 rodadas, com o mesmo resultado elétrico.</p>
 <table>
 <thead>
 <tr>
 <th>Rede</th>
 <th>Ciclo 3 por rodada</th>
+<th>Mensagens perdidas e recuperadas</th>
 <th>Co-simulação</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>6TiSCH, 2 fatias</td>
-<td>474 a 541 s</td>
-<td>~17 min</td>
+<td>6TiSCH com TSCH, 5 <em>cells</em>, malha, rádio (padrão)</td>
+<td>190 a 216 s</td>
+<td>8 de 2.991</td>
+<td>3,5 min</td>
 </tr>
 <tr>
 <td>Wi-SUN FAN, 50 kbps</td>
-<td>5 a 6 s</td>
-<td>1,2 min</td>
+<td>5,3 a 5,9 s</td>
+<td>3 de 2.983</td>
+<td>2,5 min</td>
+</tr>
+<tr>
+<td>RF Mesh, estrela, cabo (<code>MARKET_ROUND_TIMEOUT=6</code>)</td>
+<td>2,5 ms</td>
+<td>458 de 3.617 (13%)</td>
+<td>22 min</td>
+</tr>
+<tr>
+<td>Entrega ideal</td>
+<td>0</td>
+<td>0</td>
+<td>1 min</td>
 </tr>
 </tbody>
 </table>
-<p>O orçamento de rede de cada ciclo é de 300 s. Na 6TiSCH com 2 fatias, o ciclo 3
-passa dele em todas as 42 rodadas; com 5 fatias ou mais, ou com a Wi-SUN, cabe.
-A tabela completa, com 1 a 20 fatias e as três taxas do Wi-SUN, está em
-<a href="../../results/#comparacao-de-redes-6tisch-com-mais-fatias-e-wi-sun-fan">Resultados</a>.
+<p>O orçamento de rede de cada ciclo é de 300 s. No 6TiSCH com TSCH o ciclo 3 passa
+dele em todas as 42 rodadas com 1, 2 ou 3 <em>cells</em>, e fica dentro a partir de 4.
+O padrão, 5, deixa 28% de folga, e acima de 7 o nó da subestação já não cabe no
+<em>slotframe</em>. A tabela completa, com 1 a 6, 10 e 20 <em>cells</em> e o Wi-SUN nas três taxas, está em
+<a href="../../results/#comparacao-de-redes-numero-de-cells-da-6tisch-e-wi-sun-fan">Resultados</a>.
 Para escolher a rede de um estudo, veja
 <a href="../../how-to-guides/choose-network/">Escolher a rede de comunicação</a>.</p>
 
@@ -2168,7 +2263,7 @@ Para escolher a rede de um estudo, veja
     <span class="md-icon" title="Última atualização">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="10 de novembro de 2026 21:58:15 UTC">10 de novembro de 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="9 de dezembro de 2026 21:32:34 UTC">9 de dezembro de 2026</span>
   </span>
 
     
